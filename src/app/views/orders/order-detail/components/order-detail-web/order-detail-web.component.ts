@@ -39,6 +39,9 @@ export class OrderDetailWebComponent {
   /** Emitted when the user clicks the back button. */
   readonly goBack = output<void>();
 
+  /** Emitted when the user wants to add pieces to the order. */
+  readonly addPiece = output<void>();
+
   /** Emitted when the user marks the order as "ordered". */
   readonly markAsOrdered = output<void>();
 
@@ -78,6 +81,14 @@ export class OrderDetailWebComponent {
    */
   protected onBack(): void {
     this.goBack.emit();
+  }
+
+  /**
+   * Forwards the add-piece action to the smart parent.
+   * @returns {void}
+   */
+  protected onAddPiece(): void {
+    this.addPiece.emit();
   }
 
   /**

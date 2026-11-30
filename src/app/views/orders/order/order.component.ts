@@ -101,16 +101,13 @@ export class OrderComponent implements OnInit {
   /**
    * Creates a new order within the current project.
    * @param {NewOrderPayload} payload - Data collected by the new order form.
+   * @param newOrderModalResult
    * @returns {void}
    */
   protected onCreateOrder(payload: NewOrderPayload): void {
-    const projectId = this.projectId();
-    if (!projectId) return;
-    this.orderService.createOrder({
-      ...payload,
-      projectId,
-      clientName: this.orders()[0]?.clientName,
-    });
+    const currentProjectId = this.projectId()!;
+
+    this.orderService.createOrder(payload, currentProjectId).subscribe();
   }
 
   /**
@@ -128,6 +125,20 @@ export class OrderComponent implements OnInit {
    * @returns {void}
    */
   protected onDeleteOrder(orderId: string): void {
-    this.orderService.deleteOrder(orderId);
+    this.orderService.deleteOrder(orderId).subscribe({
+      /**
+       *
+       */
+      next: () => {
+        this.orders.update((current) => current.filter((order) => order.id !== orderId));
+      },
+      /**
+       *
+       * @param err
+       */
+      error: (err) => {
+        console.error('Failed to delete order:', err);
+      },
+    });
   }
 }

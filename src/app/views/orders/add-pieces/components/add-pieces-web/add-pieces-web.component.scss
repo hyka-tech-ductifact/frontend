@@ -1,0 +1,42 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.input-measure {
+  text-align: center;
+  font-weight: 600;
+  color: #0c4a6e;
+  background-color: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  width: 100%;
+  transition: all 0.2s;
+  &:focus {
+    outline: none;
+    border-color: #0ea5e9;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+  }
+}
+
+.card-selected {
+  border: 2px solid #0ea5e9;
+  background-color: #ffffff;
+}
+
+.dialog-enter {
+  animation: dialog-pop-in 300ms ease-out;
+}
+
+@keyframes dialog-pop-in {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}

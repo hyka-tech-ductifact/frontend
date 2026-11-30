@@ -81,6 +81,26 @@ export class OrderDetailComponent implements OnInit {
   }
 
   /**
+   * Opens the view to add pieces to the displayed order.
+   * @returns {void}
+   */
+  protected onAddPiece(): void {
+    const clientId = this.clientId();
+    const projectId = this.projectId();
+    const orderId = this.orderId();
+    if (!clientId || !projectId || !orderId) return;
+    void this.router.navigate([
+      '/client',
+      clientId,
+      'projects',
+      projectId,
+      'order-details',
+      orderId,
+      'add-pieces',
+    ]);
+  }
+
+  /**
    * Marks the displayed order as "ordered".
    * @returns {void}
    */

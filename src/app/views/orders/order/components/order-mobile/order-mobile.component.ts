@@ -104,7 +104,7 @@ export class OrderMobileComponent {
 
     const { data, role } = await modal.onWillDismiss<NewOrderModalResult>();
     if (role !== 'confirm' || !data) return;
-    this.createOrder.emit({ ...data, priority: 'normal', category: 'conductos' });
+    this.createOrder.emit({ ...data, category: 'conductos' });
   }
 
   /**

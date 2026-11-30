@@ -1,6 +1,8 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable, Injector, computed, inject, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
-import type { Observable } from 'rxjs';
+import { map, tap, type Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 /** Lifecycle status of an order (and its pieces). */
 export type OrderStatus = 'pending' | 'ordered';
@@ -10,6 +12,9 @@ export type OrderPriority = 'normal' | 'alta' | 'urgente';
 
 /** Category an order belongs to. */
 export type OrderCategory = 'conductos' | 'materiales' | 'herramientas';
+
+/** Material a custom piece is made of. */
+export type PartMaterial = 'fiber' | 'sheet';
 
 /** A single piece included in an order. */
 export interface OrderPiece {
@@ -36,6 +41,12 @@ export interface OrderPiece {
 
   /** Lifecycle status of the piece, mirrors its owning order by default. */
   status: OrderStatus;
+
+  /** Material of a custom piece. */
+  material?: PartMaterial;
+
+  /** Photo (URL or data URL) of a custom piece. */
+  photoUrl?: string;
 }
 
 /** An order placed within a client project. */
@@ -82,11 +93,46 @@ export interface Order {
 
 /** Data collected by the "new order" form. */
 export interface NewOrderPayload {
+  /** Title entered in the order form. */
   code: string;
+  /** Description entered in the order form. */
   description: string;
-  priority: OrderPriority;
-  category: OrderCategory;
+  /** Priority selected in the order form, if supplied. */
+  priority?: OrderPriority;
+  /** Category selected in the order form, if supplied. */
+  category?: OrderCategory;
+  /** Requested delivery date, if supplied. */
   deliveryDate?: string;
+}
+
+/** Shape of a single order as returned by the backend API. */
+interface OrderApiResponse {
+  id: string;
+  title: string;
+  status: string;
+  description: string;
+  project_id: string;
+}
+
+/**
+ * Maps a backend order record to the frontend `Order` model.
+ * Fields not yet exposed by the backend contract fall back to neutral defaults.
+ * @param {OrderApiResponse} response - Raw order record returned by the API.
+ * @returns {Order} The mapped frontend order.
+ */
+function mapOrderResponse(response: OrderApiResponse): Order {
+  return {
+    id: response.id,
+    projectId: response.project_id,
+    code: response.title,
+    description: response.description ?? '',
+    totalPrice: 0,
+    clientName: '',
+    status: response.status === 'ordered' ? 'ordered' : 'pending',
+    totalPieces: 0,
+    totalArea: 0,
+    createdAt: new Date().toISOString(),
+  };
 }
 
 /** Mock pieces used as a fallback so the UI renders during development. */
@@ -325,6 +371,8 @@ const MOCK_ORDERS: Order[] = [
  */
 @Injectable({ providedIn: 'root' })
 export class OrderService {
+  private readonly http = inject(HttpClient);
+
   private readonly injector = inject(Injector);
 
   /** In-memory orders collection. */
@@ -370,29 +418,24 @@ export class OrderService {
   }
 
   /**
-   * Appends a new order to the in-memory collection for a project.
-   * @param {Partial<Order> & { projectId: string }} payload - Partial order data,
-   * requiring at least the owning `projectId`.
-   * @returns {void}
+   * Creates an order through the API and appends it to the in-memory
+   * collection only when the request succeeds.
+   * @param {NewOrderPayload} payload - Data collected by the new order form.
+   * @param {string} projectId - Unique identifier of the owning project.
+   * @returns {Observable<Order>} Stream emitting the created order.
    */
-  createOrder(payload: Partial<Order> & { projectId: string }): void {
-    const newOrder: Order = {
-      id: `order-${Date.now()}`,
-      projectId: payload.projectId,
-      code: payload.code ?? '',
-      description: payload.description ?? '',
-      totalPrice: payload.totalPrice ?? 0,
-      clientName: payload.clientName ?? '',
-      status: payload.status ?? 'pending',
-      totalPieces: payload.totalPieces ?? 0,
-      totalArea: payload.totalArea ?? 0,
-      createdAt: payload.createdAt ?? new Date().toISOString(),
-      priority: payload.priority,
-      category: payload.category,
-      deliveryDate: payload.deliveryDate,
-    };
-
-    this.orders.update((current) => [...current, newOrder]);
+  createOrder(payload: NewOrderPayload, projectId: string): Observable<Order> {
+    return this.http
+      .post<OrderApiResponse>(`${environment.apiUrl}/projects/${projectId}/orders`, {
+        title: payload.code,
+        description: payload.description,
+      })
+      .pipe(
+        map((response) => mapOrderResponse(response)),
+        tap((order) => {
+          this.orders.update((orders) => [...orders, order]);
+        }),
+      );
   }
 
   /**
@@ -400,9 +443,32 @@ export class OrderService {
    * @param {string} orderId - Unique identifier of the order to delete.
    * @returns {void}
    */
-  deleteOrder(orderId: string): void {
-    this.orders.update((current) => current.filter((order) => order.id !== orderId));
-    this.pieces.update((current) => current.filter((piece) => piece.orderId !== orderId));
+  deleteOrder(orderId: string): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/orders/${orderId}`);
+  }
+
+  /**
+   * Appends pieces to their orders and refreshes each order's piece and area totals.
+   * @param {OrderPiece[]} newPieces - Pieces to add to the in-memory collection.
+   * @returns {void}
+   */
+  addPieces(newPieces: OrderPiece[]): void {
+    if (newPieces.length === 0) return;
+
+    this.pieces.update((current) => [...current, ...newPieces]);
+    this.orders.update((current) =>
+      current.map((order) => {
+        const added = newPieces.filter((piece) => piece.orderId === order.id);
+        return added.length === 0
+          ? order
+          : {
+              ...order,
+              totalPieces: order.totalPieces + added.reduce((sum, p) => sum + p.quantity, 0),
+              totalArea:
+                order.totalArea + added.reduce((sum, p) => sum + p.unitArea * p.quantity, 0),
+            };
+      }),
+    );
   }
 
   /**
@@ -411,7 +477,10 @@ export class OrderService {
    * @returns {void}
    */
   deletePiece(pieceId: string): void {
-    this.pieces.update((current) => current.filter((piece) => piece.id !== pieceId));
+    const orderId = this.pieces().find((piece) => piece.id === pieceId)?.orderId;
+    if (orderId) {
+      this.orders.update((orders) => orders.filter((order) => order.id !== orderId));
+    }
   }
 
   /**

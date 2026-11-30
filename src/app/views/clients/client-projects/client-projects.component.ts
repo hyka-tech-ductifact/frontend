@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import type { Client } from '../../../core/models/client.model';
+import { ClientProjectsService } from '../../../core/services/client-projects.service';
 import { DeviceService } from '../../../core/services/device.service';
 import { ClientProjectsMobileComponent } from './components/client-projects-mobile/client-projects-mobile.component';
 import { ClientProjectsWebComponent } from './components/client-projects-web/client-projects-web.component';
-import { ClientProjectsService } from '../../../core/services/client-projects.service';
 
 /**
  * Smart (container) component for the client projects page.
@@ -86,6 +86,22 @@ export class ClientProjectsComponent implements OnInit {
    * @returns {void}
    */
   protected onDeleteProject(projectId: string): void {
-    this.clientProjectsService.deleteProject(projectId);
+    this.clientProjectsService.deleteProject(projectId).subscribe({
+      /**
+       *
+       */
+      next: () => {
+        this.clientProjectsService.projects.update((projects) =>
+          projects.filter((project) => project.id !== projectId),
+        );
+      },
+      /**
+       *
+       * @param error
+       */
+      error: (error) => {
+        console.error('Failed to delete project:', error);
+      },
+    });
   }
 }

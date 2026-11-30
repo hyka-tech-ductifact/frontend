@@ -1,13 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/angular/standalone';
+import { IonContent } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { Order, OrderPiece } from '../../../../../core/services/order.service';
 
@@ -32,16 +25,7 @@ interface PieceView {
  */
 @Component({
   selector: 'app-order-detail-mobile',
-  imports: [
-    IonHeader,
-    IonToolbar,
-    IonButtons,
-    IonButton,
-    IonTitle,
-    IonContent,
-    TranslatePipe,
-    DecimalPipe,
-  ],
+  imports: [IonContent, TranslatePipe, DecimalPipe],
   templateUrl: './order-detail-mobile.component.html',
   styleUrl: './order-detail-mobile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +39,9 @@ export class OrderDetailMobileComponent {
 
   /** Emitted when the user clicks the back button. */
   readonly goBack = output<void>();
+
+  /** Emitted when the user wants to add pieces to the order. */
+  readonly addPiece = output<void>();
 
   /** Emitted when the user marks the order as "ordered". */
   readonly markAsOrdered = output<void>();
@@ -95,6 +82,14 @@ export class OrderDetailMobileComponent {
    */
   protected onBack(): void {
     this.goBack.emit();
+  }
+
+  /**
+   * Forwards the add-piece action to the smart parent.
+   * @returns {void}
+   */
+  protected onAddPiece(): void {
+    this.addPiece.emit();
   }
 
   /**

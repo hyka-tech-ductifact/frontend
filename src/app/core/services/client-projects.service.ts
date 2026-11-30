@@ -211,7 +211,7 @@ export class ClientProjectsService {
    * @param {string} projectId - Unique project identifier.
    * @returns {void}
    */
-  deleteProject(projectId: string): void {
-    this.projects.update((projects) => projects.filter((project) => project.id !== projectId));
+  deleteProject(projectId: string): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/projects/${projectId}`);
   }
 }

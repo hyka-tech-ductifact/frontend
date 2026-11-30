@@ -1,167 +1,162 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar class="order-detail-header-toolbar">
-    <ion-buttons slot="start">
-      <ion-button class="custom-rounded-btn" fill="clear" color="light" (click)="onBack()">
-        <i class="fa-solid fa-arrow-left text-xl"></i>
-      </ion-button>
-    </ion-buttons>
-    <ion-title>{{ order()?.code }}</ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content class="order-detail-mobile-content">
-  <div class="flex flex-col bg-slate-50">
-    <!-- Order summary (status + total material) -->
-    <div class="gradient-header pb-6 px-4 shadow-lg flex-shrink-0">
-      <div class="flex flex-col gap-4">
-        <div>
+  <div class="min-h-full flex flex-col bg-slate-50 pb-44">
+    <!-- Gradient header: back, title, status and total material -->
+    <header
+      class="bg-gradient-to-b from-[#006699] to-[#0099e6] rounded-b-3xl px-5 pt-4 pb-6 shadow-md flex-shrink-0"
+    >
+      <div class="flex items-start gap-3 mb-5">
+        <button
+          type="button"
+          (click)="onBack()"
+          class="w-10 h-10 flex items-center justify-center !rounded-full bg-white/20 text-white hover:bg-white/30 transition-colors shrink-0"
+        >
+          <i class="fa-solid fa-arrow-left text-lg"></i>
+        </button>
+        <div class="min-w-0 flex flex-col items-start gap-2">
+          <h1 class="text-2xl font-bold text-white leading-tight">{{ order()?.code }}</h1>
           <span
             [class]="
-              'inline-block text-sm font-bold px-4 py-1.5 rounded-full ' +
-              (isOrdered() ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700')
+              'text-xs font-semibold px-3 py-1 rounded-full ' +
+              (isOrdered() ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800')
             "
           >
             {{ (isOrdered() ? 'ORDERS.STATUS.ORDERED' : 'ORDERS.STATUS.PENDING') | translate }}
           </span>
         </div>
+      </div>
 
-        <div class="glass-card rounded-2xl p-5 flex items-center gap-4 text-sky-700 shadow-lg">
-          <div
-            class="w-14 h-14 rounded-xl bg-sky-100 flex items-center justify-center flex-shrink-0"
-          >
-            <i class="fa-solid fa-calculator text-2xl text-sky-600"></i>
-          </div>
-          <div>
-            <p class="text-sm font-medium text-slate-600">
-              {{ 'ORDERS.WEB.TOTAL_MATERIAL' | translate }}
-            </p>
-            <p class="text-3xl font-bold text-sky-700">
-              {{ totalMaterial() | number: '1.2-2' }} m²
-            </p>
-          </div>
+      <div class="bg-white rounded-2xl p-4 shadow-sm flex items-center gap-4">
+        <div class="bg-sky-50 text-[#0088cc] p-3 rounded-xl flex items-center justify-center">
+          <i class="fa-solid fa-calculator text-xl"></i>
+        </div>
+        <div>
+          <p class="text-sm text-slate-500">{{ 'ORDERS.WEB.TOTAL_MATERIAL' | translate }}</p>
+          <p class="text-2xl font-extrabold text-[#0077b6]">
+            {{ totalMaterial() | number: '1.2-2' }} m²
+          </p>
         </div>
       </div>
-    </div>
+    </header>
 
-    <div class="p-4">
-      <div class="grid grid-cols-1 gap-6">
-        <section class="flex flex-col">
-          <div class="flex-shrink-0 flex justify-between items-center mb-6">
-            <h2 class="text-2xl font-bold text-gray-900">
-              {{ 'ORDERS.WEB.PIECES_TITLE' | translate }}
-            </h2>
-            <button type="button" class="add-piece-action-btn">
-              <i class="fa-solid fa-plus"></i> {{ 'ORDERS.WEB.ADD_PIECE' | translate }}
-            </button>
-          </div>
+    <div class="px-5 pt-5 space-y-5">
+      <!-- Description -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+        <h2 class="text-lg font-bold text-slate-900 mb-2">
+          {{ 'ORDERS.WEB.DESCRIPTION_TITLE' | translate }}
+        </h2>
+        <p class="text-slate-500 text-sm leading-relaxed">{{ order()?.description }}</p>
+      </section>
 
-          <div class="pb-4">
-            @if (pieceViews().length > 0) {
-              @for (view of pieceViews(); track view.piece.id) {
-                <article
-                  class="bg-white rounded-2xl p-6 shadow-card border border-sky-100 relative mb-6"
+      <!-- Important notes -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-lg font-bold text-slate-900">
+            {{ 'ORDERS.WEB.NOTES_TITLE' | translate }}
+          </h2>
+          <button type="button" class="text-[#0088cc] font-semibold text-sm">
+            {{ 'ORDERS.WEB.EDIT_NOTES' | translate }}
+          </button>
+        </div>
+        <p class="text-slate-400 text-sm italic">{{ 'ORDERS.WEB.NO_NOTES' | translate }}</p>
+      </section>
+
+      <!-- Pieces -->
+      <section class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-900">
+            {{ 'ORDERS.WEB.PIECES_TITLE' | translate }}
+          </h2>
+          <button
+            type="button"
+            (click)="onAddPiece()"
+            class="bg-[#0088cc] text-white text-sm font-semibold px-4 py-2 rounded-full shadow-sm"
+          >
+            + {{ 'ORDERS.WEB.ADD_PIECE' | translate }}
+          </button>
+        </div>
+
+        @if (pieceViews().length > 0) {
+          @for (view of pieceViews(); track view.piece.id) {
+            <article class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-[#0088cc] text-white font-bold flex items-center justify-center shrink-0"
                 >
-                  <button
-                    type="button"
-                    (click)="onDeletePiece(view.piece.id)"
-                    class="absolute top-6 right-6 text-red-400 hover:text-red-600 transition-colors p-2"
-                  >
-                    <i class="fa-regular fa-trash-can text-lg"></i>
-                  </button>
-                  <div class="flex items-start gap-6 mb-6">
-                    <div
-                      class="w-20 h-20 rounded-2xl bg-gradient-to-br from-sky-500 to-sky-600 flex items-center justify-center text-white font-bold text-2xl shadow-md flex-shrink-0"
-                    >
-                      {{ view.initials }}
-                    </div>
-                    <div class="pr-12">
-                      <h3 class="font-bold text-gray-900 text-2xl leading-tight mb-2">
-                        {{ view.piece.name }}
-                      </h3>
-                      <p class="text-slate-600 text-base leading-relaxed">
-                        {{ view.piece.description }}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div class="flex flex-wrap gap-3 mb-6">
-                    @for (dimension of view.dimensions; track dimension.label) {
-                      <span
-                        class="inline-flex items-center px-4 py-2 rounded-lg bg-sky-50 text-sky-700 text-base font-medium"
-                      >
-                        <span class="font-bold mr-2">{{ dimension.label }}:</span>
-                        {{ dimension.value }}
-                      </span>
-                    }
-                  </div>
-
-                  <div class="flex items-center justify-between text-base mb-6 px-2">
-                    <span class="text-slate-600">
-                      {{ view.piece.unitArea | number: '1.2-2' }} m² x {{ view.piece.quantity }}
-                      {{ 'ORDERS.WEB.UNITS' | translate }}
-                    </span>
-                    <span class="font-bold text-sky-700 text-lg">
-                      = {{ view.lineTotal | number: '1.2-2' }} m²
-                    </span>
-                  </div>
-
-                  <button type="button" class="edite-piece-action-btn">
-                    <i class="fa-solid fa-pen"></i> {{ 'ORDERS.WEB.EDIT_PIECE' | translate }}
-                  </button>
-                </article>
-              }
-            } @else {
-              <div class="flex flex-col items-center justify-center h-48 text-slate-400">
-                <i class="fa-regular fa-folder-open text-4xl mb-3 text-slate-300"></i>
-                <p class="text-sm font-medium">{{ 'ORDERS.WEB.EMPTY_PIECES' | translate }}</p>
-              </div>
-            }
-          </div>
-        </section>
-
-        <aside>
-          <div class="space-y-6">
-            <section class="bg-white rounded-2xl p-6 shadow-card border border-sky-100">
-              <h2 class="text-xl font-bold text-gray-900 mb-3">
-                {{ 'ORDERS.WEB.DESCRIPTION_TITLE' | translate }}
-              </h2>
-              <p class="text-slate-600 text-base leading-relaxed">{{ order()?.description }}</p>
-            </section>
-
-            <section class="bg-white rounded-2xl p-6 shadow-card border border-sky-100">
-              <div class="flex justify-between items-center mb-3">
-                <h2 class="text-xl font-bold text-gray-900">
-                  {{ 'ORDERS.WEB.NOTES_TITLE' | translate }}
-                </h2>
-              </div>
-              <p class="text-slate-400 text-base italic">
-                {{ 'ORDERS.WEB.NO_NOTES' | translate }}
-              </p>
-            </section>
-
-            <section class="bg-white rounded-2xl p-6 shadow-card border border-sky-100">
-              <h2 class="text-xl font-bold text-gray-900 mb-4">
-                {{ 'ORDERS.WEB.ACTIONS_TITLE' | translate }}
-              </h2>
-              <div class="space-y-3">
+                  {{ view.initials }}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h3 class="font-bold text-slate-900 leading-tight truncate">
+                    {{ view.piece.name }}
+                  </h3>
+                  <p class="text-slate-500 text-xs truncate">{{ view.piece.description }}</p>
+                </div>
                 <button
                   type="button"
-                  [disabled]="isOrdered()"
-                  (click)="onMarkAsOrdered()"
-                  class="mark-as-ordered-btn"
+                  (click)="onDeletePiece(view.piece.id)"
+                  class="self-start text-red-500 hover:text-red-600 transition-colors p-2 shrink-0"
                 >
-                  {{ 'ORDERS.WEB.MARK_AS_ORDERED' | translate }}
-                </button>
-                <button type="button" (click)="requestDeleteOrder()" class="request-delete-btn">
-                  <i class="fa-regular fa-trash-can"></i>
-                  {{ 'ORDERS.WEB.DELETE_ORDER' | translate }}
+                  <i class="fa-regular fa-trash-can text-base"></i>
                 </button>
               </div>
-            </section>
+
+              <div class="flex flex-wrap gap-2">
+                @for (dimension of view.dimensions; track dimension.label) {
+                  <span
+                    class="bg-sky-50 text-[#0077b6] text-xs font-semibold px-2.5 py-1 rounded-lg"
+                  >
+                    {{ dimension.label }}: {{ dimension.value }}
+                  </span>
+                }
+              </div>
+
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-slate-600">
+                  {{ view.piece.unitArea | number: '1.2-2' }} m² x {{ view.piece.quantity }}
+                  {{ 'ORDERS.WEB.UNITS' | translate }}
+                </span>
+                <span class="font-bold text-[#0088cc]">
+                  = {{ view.lineTotal | number: '1.2-2' }} m²
+                </span>
+              </div>
+
+              <button
+                type="button"
+                class="w-full py-2.5 rounded-xl bg-sky-50 text-[#0077b6] font-semibold text-sm flex items-center justify-center gap-2"
+              >
+                <i class="fa-solid fa-pen"></i> {{ 'ORDERS.WEB.EDIT_PIECE' | translate }}
+              </button>
+            </article>
+          }
+        } @else {
+          <div class="flex flex-col items-center justify-center h-48 text-slate-400">
+            <i class="fa-regular fa-folder-open text-4xl mb-3 text-slate-300"></i>
+            <p class="text-sm font-medium">{{ 'ORDERS.WEB.EMPTY_PIECES' | translate }}</p>
           </div>
-        </aside>
-      </div>
+        }
+      </section>
     </div>
+  </div>
+
+  <!-- Sticky bottom actions -->
+  <div
+    class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-sm border-t border-slate-100 px-5 py-4 space-y-3 z-20"
+  >
+    <button
+      type="button"
+      [disabled]="isOrdered()"
+      (click)="onMarkAsOrdered()"
+      class="w-full py-3.5 rounded-2xl bg-[#0088cc] text-white font-bold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+    >
+      {{ 'ORDERS.WEB.MARK_AS_ORDERED' | translate }}
+    </button>
+    <button
+      type="button"
+      (click)="requestDeleteOrder()"
+      class="w-full py-3.5 rounded-2xl bg-red-50 text-red-600 font-bold flex items-center justify-center gap-2"
+    >
+      <i class="fa-regular fa-trash-can"></i>
+      {{ 'ORDERS.WEB.DELETE_ORDER' | translate }}
+    </button>
   </div>
 
   <!-- Delete Confirmation Modal -->

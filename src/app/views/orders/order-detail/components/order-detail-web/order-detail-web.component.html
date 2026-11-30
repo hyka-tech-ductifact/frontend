@@ -45,7 +45,7 @@
           <h2 class="text-2xl font-bold text-gray-900">
             {{ 'ORDERS.WEB.PIECES_TITLE' | translate }}
           </h2>
-          <button type="button" class="add-piece-action-btn">
+          <button type="button" (click)="onAddPiece()" class="add-piece-action-btn">
             <i class="fa-solid fa-plus"></i> {{ 'ORDERS.WEB.ADD_PIECE' | translate }}
           </button>
         </div>
