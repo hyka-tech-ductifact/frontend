@@ -375,7 +375,9 @@
       "AREA_PER_UNIT": "M² por unidad:",
       "TOTAL_UNITS": "Total ({{count}} uds):",
       "SAVE": "Guardar Cambios",
-      "DELETE": "Eliminar Pieza"
+      "DELETE": "Eliminar Pieza",
+      "DELETE_SHORT": "Eliminar",
+      "TOTAL_METERS": "Metros totales:"
     }
   },
   "SETTINGS": {

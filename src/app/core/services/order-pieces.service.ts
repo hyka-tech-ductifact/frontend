@@ -5,6 +5,10 @@ import { OrderPiece, OrderService, PartMaterial } from './order.service';
 const ELBOW_IMAGE_URL =
   'https://storage.googleapis.com/uxpilot-auth.appspot.com/b96a2ca758-85a5ee3ef38d8eb9d15d.png';
 
+/** Generic duct diagram shown when a piece has no photo or catalog image. */
+const DEFAULT_PIECE_IMAGE_URL =
+  'https://storage.googleapis.com/uxpilot-auth.appspot.com/sEWnQFIddwexzW8x4EotJztDRD22%2Fa5462eca-78f2-4056-9c02-33b19c2d982c.png';
+
 /** Number of catalog parts revealed by each "load more" step. */
 const PAGE_SIZE = 5;
 
@@ -521,12 +525,17 @@ export class OrderPiecesService {
   }
 
   /**
-   * Finds the catalog image of the part a piece was created from, matching by name.
-   * @param {string} pieceName - Name of the piece.
-   * @returns {string | null} Image of the matching catalog part, or `null` when there is none.
+   * Resolves the image shown for a piece: its own photo, the image of the catalog
+   * part with the same name, or a generic duct diagram.
+   * @param {OrderPiece} piece - Piece to resolve the image for.
+   * @returns {string} URL or data URL of the image.
    */
-  findPartImage(pieceName: string): string | null {
-    return this.catalog().find((part) => part.name === pieceName)?.imageUrl ?? null;
+  getPieceImage(piece: OrderPiece): string {
+    return (
+      piece.photoUrl ??
+      this.catalog().find((part) => part.name === piece.name)?.imageUrl ??
+      DEFAULT_PIECE_IMAGE_URL
+    );
   }
 
   /**

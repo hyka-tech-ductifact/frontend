@@ -14,10 +14,6 @@ import { CustomDimension, OrderPiecesService } from '../../../core/services/orde
 import { OrderPiece, OrderService, PieceChanges } from '../../../core/services/order.service';
 import { EditPieceMobileComponent } from './components/edit-piece-mobile/edit-piece-mobile.component';
 
-/** Generic duct diagram shown when a piece has no photo or catalog image. */
-const DEFAULT_PIECE_IMAGE_URL =
-  'https://storage.googleapis.com/uxpilot-auth.appspot.com/sEWnQFIddwexzW8x4EotJztDRD22%2Fa5462eca-78f2-4056-9c02-33b19c2d982c.png';
-
 /**
  * Smart (container) component of the mobile "Edit piece" view.
  * Loads the selected piece from the route, applies the edits through `OrderService`
@@ -59,11 +55,7 @@ export class EditPieceComponent implements OnInit {
   /** Image shown for the piece: its own photo, its catalog image or a generic diagram. */
   protected readonly imageUrl = computed(() => {
     const piece = this.piece();
-    return (
-      piece?.photoUrl ??
-      (piece ? this.piecesService.findPartImage(piece.name) : null) ??
-      DEFAULT_PIECE_IMAGE_URL
-    );
+    return piece ? this.piecesService.getPieceImage(piece) : '';
   });
 
   /** Computes the unit area of the piece from edited dimensions. */

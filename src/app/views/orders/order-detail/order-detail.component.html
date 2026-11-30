@@ -13,6 +13,9 @@
   <app-order-detail-web
     [order]="order()"
     [pieces]="pieces()"
+    [calculateUnitArea]="calculateUnitArea"
+    [pieceImage]="pieceImage"
+    (savePiece)="onSavePiece($event)"
     (goBack)="goBack()"
     (addPiece)="onAddPiece()"
     (markAsOrdered)="onMarkAsOrdered()"

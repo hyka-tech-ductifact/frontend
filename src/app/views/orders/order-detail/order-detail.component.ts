@@ -10,9 +10,13 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { DeviceService } from '../../../core/services/device.service';
+import { CustomDimension, OrderPiecesService } from '../../../core/services/order-pieces.service';
 import { Order, OrderPiece, OrderService } from '../../../core/services/order.service';
 import { OrderDetailMobileComponent } from './components/order-detail-mobile/order-detail-mobile.component';
-import { OrderDetailWebComponent } from './components/order-detail-web/order-detail-web.component';
+import {
+  OrderDetailWebComponent,
+  PieceEdit,
+} from './components/order-detail-web/order-detail-web.component';
 
 /**
  * Smart (container) component for the detail of a single order.
@@ -30,6 +34,7 @@ export class OrderDetailComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly orderService = inject(OrderService);
+  private readonly piecesService = inject(OrderPiecesService);
 
   /** Service used to determine whether the app is running on a mobile device. */
   protected readonly deviceService = inject(DeviceService);
@@ -48,6 +53,16 @@ export class OrderDetailComponent implements OnInit {
 
   /** Pieces that belong to the displayed order. */
   protected readonly pieces = signal<OrderPiece[]>([]);
+
+  /** Computes the unit area of a piece from its edited dimensions. */
+  protected readonly calculateUnitArea = (
+    piece: OrderPiece,
+    dimensions: CustomDimension[],
+  ): number => this.piecesService.calculatePieceUnitArea(piece, dimensions);
+
+  /** Resolves the image shown for a piece in the edit popup. */
+  protected readonly pieceImage = (piece: OrderPiece): string =>
+    this.piecesService.getPieceImage(piece);
 
   /**
    * Loads the order and its pieces for the current route.
@@ -142,6 +157,15 @@ export class OrderDetailComponent implements OnInit {
     if (!order) return;
     this.orderService.deleteOrder(order.id);
     this.goBack();
+  }
+
+  /**
+   * Saves the edited dimensions and quantity of a piece.
+   * @param {PieceEdit} edit - Piece id and its edited values.
+   * @returns {void}
+   */
+  protected onSavePiece(edit: PieceEdit): void {
+    this.orderService.updatePiece(edit.pieceId, edit.changes);
   }
 
   /**
