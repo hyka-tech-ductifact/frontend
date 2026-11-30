@@ -34,7 +34,8 @@ export class NewPartComponent {
   public readonly orderId = input<string>();
 
   /**
-   * Creates the custom part, drafts it for the order and returns to the pieces view.
+   * Creates the custom part through the API, drafts it for the order and returns to the
+   * pieces view once it is created.
    * @param {NewPartPayload} payload - Data collected by the form.
    * @returns {void}
    */
@@ -42,8 +43,17 @@ export class NewPartComponent {
     const orderId = this.orderId();
     if (!orderId) return;
     this.piecesService.startDraft(orderId);
-    this.piecesService.addCustomPart(orderId, payload);
-    this.goBack();
+    this.piecesService.addCustomPart(orderId, payload).subscribe({
+      /**
+       * Returns to the "Add pieces" view.
+       */
+      next: () => this.goBack(),
+      /**
+       * Logs the failed creation; the view stays on the form.
+       * @param {unknown} error - The HTTP error.
+       */
+      error: (error: unknown) => console.error('Failed to create part:', error),
+    });
   }
 
   /**

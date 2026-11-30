@@ -1,9 +1,18 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { OrderPiece, OrderService, PartMaterial } from './order.service';
+import { Observable, concat, map, of, tap, toArray } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import {
+  CustomDimension,
+  OrderPiece,
+  OrderService,
+  PartMaterial,
+  formatPieceDimensions,
+  parsePieceDimensions,
+} from './order.service';
 
-/** Drawing used by the elbow part, taken from the design mockups. */
-const ELBOW_IMAGE_URL =
-  'https://storage.googleapis.com/uxpilot-auth.appspot.com/b96a2ca758-85a5ee3ef38d8eb9d15d.png';
+export { formatPieceDimensions, parsePieceDimensions };
+export type { CustomDimension };
 
 /** Generic duct diagram shown when a piece has no photo or catalog image. */
 const DEFAULT_PIECE_IMAGE_URL =
@@ -24,15 +33,6 @@ export interface DimensionChange {
   key: string;
 
   /** New value, in meters. */
-  value: number;
-}
-
-/** One measurement row of a custom part. */
-export interface CustomDimension {
-  /** Short key of the dimension (e.g. `a`, `L`). */
-  key: string;
-
-  /** Value in meters. */
   value: number;
 }
 
@@ -93,28 +93,6 @@ export function calculateCustomPartArea(dimensions: CustomDimension[]): number {
 }
 
 /**
- * Parses the dimensions summary of a piece (e.g. `a: 0.4m, b: 0.3m`) into rows.
- * @param {string} summary - Dimensions summary stored in the piece.
- * @returns {CustomDimension[]} One row per dimension, with values in meters.
- */
-export function parsePieceDimensions(summary: string): CustomDimension[] {
-  return summary
-    .split(',')
-    .map((part) => part.split(':').map((text) => text.trim()))
-    .filter(([key]) => key)
-    .map(([key, value]) => ({ key, value: parseFloat(value ?? '') || 0 }));
-}
-
-/**
- * Builds the dimensions summary of a piece (e.g. `a: 0.4m, b: 0.3m`) from rows.
- * @param {CustomDimension[]} dimensions - Rows with values in meters.
- * @returns {string} Dimensions summary to store in the piece.
- */
-export function formatPieceDimensions(dimensions: CustomDimension[]): string {
-  return dimensions.map(({ key, value }) => `${key}: ${value}m`).join(', ');
-}
-
-/**
  * Picks the next dimension key that is not used yet.
  * @param {string[]} usedKeys - Keys already present in the part.
  * @returns {string | undefined} The next free key, or `undefined` when none is left.
@@ -168,166 +146,86 @@ export interface CatalogPart {
   areaOf: (values: DimensionValues) => number;
 }
 
-/**
- * Creates a mock catalog entry whose initials are derived from its name.
- * @param {Omit<CatalogPart, 'initials'>} part - Catalog entry without its initials.
- * @returns {CatalogPart} The catalog entry including its initials.
- */
-function createPart(part: Omit<CatalogPart, 'initials'>): CatalogPart {
-  return { ...part, initials: part.name.slice(0, 2).toUpperCase() };
+/** Shape of a piece definition as returned by the API (`PieceDefinitionResponse`). */
+interface PieceDefinitionApiResponse {
+  id: string;
+  name: string;
+  image_url: string;
+  thumbnail_url: string;
+  dimension_schema: string[];
+  predefined: boolean;
+  archived_at?: string | null;
 }
 
-/** Mock inventory used as a fallback so the views work without a backend. */
-const MOCK_CATALOG: CatalogPart[] = [
-  createPart({
-    id: 'part-cr-001',
-    code: 'CR-001',
-    name: 'Conducto Rectangular',
-    description: 'Conducto recto de sección rectangular',
-    imageUrl: null,
-    dimensions: [
-      { key: 'a', label: 'Lado A', defaultValue: 0.4 },
-      { key: 'b', label: 'Lado B', defaultValue: 0.3 },
-      { key: 'L', label: 'Largo', defaultValue: 2 },
-    ],
-    areaOf: ({ a, b, L }) => 2 * (a + b) * L,
-  }),
-  createPart({
-    id: 'part-co-001',
-    code: 'CO-001',
-    name: 'Codo 90° Rectangular',
-    description: 'Codo rectangular de 90 grados para cambio de dirección.',
-    imageUrl: ELBOW_IMAGE_URL,
-    dimensions: [
-      { key: 'a', label: 'Lado A', defaultValue: 0.4 },
-      { key: 'b', label: 'Lado B', defaultValue: 0.3 },
-      { key: 'R', label: 'Radio', defaultValue: 0.5 },
-    ],
-    areaOf: ({ a, b, R }) => 2 * (a + b) * ((Math.PI / 2) * R),
-  }),
-  createPart({
-    id: 'part-cc-001',
-    code: 'CC-001',
-    name: 'Conducto Circular',
-    description: 'Conducto recto de sección circular',
-    imageUrl: null,
-    dimensions: [
-      { key: 'D', label: 'Diámetro', defaultValue: 0.3 },
-      { key: 'L', label: 'Largo', defaultValue: 4 },
-    ],
-    areaOf: ({ D, L }) => Math.PI * D * L,
-  }),
-  createPart({
-    id: 'part-te-001',
-    code: 'TE-001',
-    name: 'Te Rectangular',
-    description: 'Derivación en T para ramales secundarios',
-    imageUrl: null,
-    dimensions: [
-      { key: 'a', label: 'Lado A', defaultValue: 0.4 },
-      { key: 'b', label: 'Lado B', defaultValue: 0.3 },
-      { key: 'L', label: 'Largo', defaultValue: 0.6 },
-    ],
-    areaOf: ({ a, b, L }) => 2 * (a + b) * L,
-  }),
-  createPart({
-    id: 'part-rd-001',
-    code: 'RD-001',
-    name: 'Reducción',
-    description: 'Reducción para cambio de sección',
-    imageUrl: null,
-    dimensions: [
-      { key: 'a1', label: 'Lado A1', defaultValue: 0.5 },
-      { key: 'a2', label: 'Lado A2', defaultValue: 0.3 },
-      { key: 'L', label: 'Largo', defaultValue: 1.5 },
-    ],
-    areaOf: ({ a1, a2, L }) => (a1 + a2) * L,
-  }),
-  createPart({
-    id: 'part-co-002',
-    code: 'CO-002',
-    name: 'Codo 45° Rectangular',
-    description: 'Codo rectangular de 45 grados',
-    imageUrl: null,
-    dimensions: [
-      { key: 'a', label: 'Lado A', defaultValue: 0.6 },
-      { key: 'b', label: 'Lado B', defaultValue: 0.4 },
-      { key: 'R', label: 'Radio', defaultValue: 0.6 },
-    ],
-    areaOf: ({ a, b, R }) => 2 * (a + b) * ((Math.PI / 4) * R),
-  }),
-  createPart({
-    id: 'part-tr-001',
-    code: 'TR-001',
-    name: 'Transición Rectangular-Circular',
-    description: 'Transición entre conducto rectangular y circular',
-    imageUrl: null,
-    dimensions: [
-      { key: 'a', label: 'Lado A', defaultValue: 0.5 },
-      { key: 'b', label: 'Lado B', defaultValue: 0.3 },
-      { key: 'D', label: 'Diámetro', defaultValue: 0.3 },
-    ],
-    areaOf: ({ a, b, D }) => (a + b + Math.PI * D) * 0.6,
-  }),
-  createPart({
-    id: 'part-pl-001',
-    code: 'PL-001',
-    name: 'Plenum de Impulsión',
-    description: 'Caja de distribución de aire de impulsión',
-    imageUrl: null,
-    dimensions: [
-      { key: 'a', label: 'Lado A', defaultValue: 0.8 },
-      { key: 'b', label: 'Lado B', defaultValue: 0.5 },
-      { key: 'h', label: 'Altura', defaultValue: 0.4 },
-    ],
-    areaOf: ({ a, b, h }) => 2 * (a * b + a * h + b * h),
-  }),
-  createPart({
-    id: 'part-cc-002',
-    code: 'CC-002',
-    name: 'Codo 90° Circular',
-    description: 'Codo circular de 90 grados',
-    imageUrl: null,
-    dimensions: [
-      { key: 'D', label: 'Diámetro', defaultValue: 0.3 },
-      { key: 'R', label: 'Radio', defaultValue: 0.45 },
-    ],
-    areaOf: ({ D, R }) => Math.PI * D * ((Math.PI / 2) * R),
-  }),
-  createPart({
-    id: 'part-rd-002',
-    code: 'RD-002',
-    name: 'Reducción Excéntrica',
-    description: 'Reducción con eje desplazado',
-    imageUrl: null,
-    dimensions: [
-      { key: 'a1', label: 'Lado A1', defaultValue: 0.5 },
-      { key: 'a2', label: 'Lado A2', defaultValue: 0.3 },
-      { key: 'L', label: 'Largo', defaultValue: 1 },
-    ],
-    areaOf: ({ a1, a2, L }) => (a1 + a2) * L,
-  }),
-  createPart({
-    id: 'part-te-002',
-    code: 'TE-002',
-    name: 'Te Circular',
-    description: 'Derivación en T de sección circular',
-    imageUrl: null,
-    dimensions: [
-      { key: 'D', label: 'Diámetro', defaultValue: 0.25 },
-      { key: 'L', label: 'Largo', defaultValue: 0.8 },
-    ],
-    areaOf: ({ D, L }) => Math.PI * D * L,
-  }),
-];
+/** Shape of the paginated list returned by `listPieceDefinitions`. */
+interface PaginatedPieceDefinitionApiResponse {
+  data: PieceDefinitionApiResponse[];
+  page: number;
+  page_size: number;
+  total_items: number;
+  total_pages: number;
+}
 
 /**
- * Mock-backed state and calculations for the "Add pieces to an order" feature.
+ * Resolves an image path returned by the API (e.g. `/v1/files/...`) against the API origin.
+ * @param {string} path - Image path returned by the API; empty when no image was uploaded.
+ * @returns {string | null} Absolute image URL, or `null` when there is no image.
+ */
+function resolveApiImageUrl(path: string): string | null {
+  return path ? new URL(path, environment.apiUrl).href : null;
+}
+
+/**
+ * Converts a data URL (as produced by the photo picker) into a Blob.
+ * @param {string} dataUrl - Data URL of the image.
+ * @returns {Blob | null} The decoded image, or `null` when the value is not a data URL.
+ */
+function dataUrlToBlob(dataUrl: string): Blob | null {
+  const match = /^data:([^;,]+)(;base64)?,(.*)$/.exec(dataUrl);
+  if (!match) return null;
+  const [, mimeType, base64, data] = match;
+  const binary = base64 ? atob(data) : decodeURIComponent(data);
+  return new Blob([Uint8Array.from(binary, (char) => char.charCodeAt(0))], { type: mimeType });
+}
+
+/**
+ * Maps an API piece definition to a catalog part.
+ * @param {PieceDefinitionApiResponse} definition - Piece definition returned by the API.
+ * @returns {CatalogPart} The catalog part, keyed by the definition's dimension labels.
+ */
+function mapPieceDefinition(definition: PieceDefinitionApiResponse): CatalogPart {
+  // The API gives no default values and the backend only accepts positive dimensions, so every
+  // dimension starts at 1 (editable by the user).
+  const dimensions: PartDimension[] = definition.dimension_schema.map((label) => ({
+    key: label,
+    label,
+    defaultValue: 1,
+  }));
+
+  return {
+    id: definition.id,
+    // TODO(api): PieceDefinitionResponse has no catalog code nor description.
+    code: '',
+    name: definition.name,
+    initials: definition.name.slice(0, 2).toUpperCase(),
+    description: '',
+    imageUrl: resolveApiImageUrl(definition.thumbnail_url || definition.image_url),
+    dimensions,
+    isCustom: !definition.predefined,
+    // TODO(api): the area formula of a definition is not exposed; flat-surface approximation used.
+    areaOf: (values) =>
+      calculateCustomPartArea(dimensions.map(({ key }) => ({ key, value: values[key] ?? 0 }))),
+  };
+}
+
+/**
+ * State and calculations for the "Add pieces to an order" feature.
  * Holds the catalog search, the part being configured and the pieces drafted for
- * the order, and commits them to `OrderService` on confirmation.
+ * the order, and commits them to the API through `OrderService` on confirmation.
  */
 @Injectable({ providedIn: 'root' })
 export class OrderPiecesService {
+  private readonly http = inject(HttpClient);
   private readonly orderService = inject(OrderService);
 
   /** Counter used to build unique ids for drafted pieces and custom parts. */
@@ -336,8 +234,8 @@ export class OrderPiecesService {
   /** Order the current draft belongs to, or `null` when there is no draft. */
   private draftOrderId: string | null = null;
 
-  /** Mock inventory the user picks parts from. */
-  readonly catalog = signal<CatalogPart[]>(MOCK_CATALOG);
+  /** Piece definitions (loaded with `loadCatalog`) the user picks parts from. */
+  readonly catalog = signal<CatalogPart[]>([]);
 
   /** Text typed in the search box. */
   readonly searchTerm = signal('');
@@ -402,6 +300,29 @@ export class OrderPiecesService {
       this.searchTerm();
       untracked(() => this.visibleCount.set(PAGE_SIZE));
     });
+  }
+
+  /**
+   * Loads the piece definitions through `GET /piece-definitions` (`listPieceDefinitions`) and
+   * replaces the catalog with them. Requests the maximum page size (100) so the client-side
+   * search covers the whole catalog.
+   * @param {number} page - Page number to request (1-based).
+   * @param {number} pageSize - Number of definitions per page (max 100).
+   * @returns {Observable<CatalogPart[]>} Stream emitting the loaded catalog parts.
+   */
+  loadCatalog(page = 1, pageSize = 100): Observable<CatalogPart[]> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('page_size', pageSize.toString());
+
+    return this.http
+      .get<PaginatedPieceDefinitionApiResponse>(`${environment.apiUrl}/piece-definitions`, {
+        params,
+      })
+      .pipe(
+        map((response) => response.data.map((definition) => mapPieceDefinition(definition))),
+        tap((parts) => this.catalog.set(parts)),
+      );
   }
 
   /**
@@ -484,16 +405,19 @@ export class OrderPiecesService {
   /**
    * Drafts the configured part as a piece of the given order and closes the selection.
    * @param {string} orderId - Identifier of the order receiving the piece.
-   * @returns {OrderPiece | undefined} The drafted piece, or `undefined` when nothing is selected.
+   * @returns {OrderPiece | undefined} The drafted piece, or `undefined` when nothing is selected
+   * or a dimension is not positive (the API rejects those).
    */
   addPiece(orderId: string): OrderPiece | undefined {
     const part = this.selectedPart();
     if (!part) return undefined;
 
     const values = this.dimensionValues();
+    if (part.dimensions.some(({ key }) => !(values[key] > 0))) return undefined;
     const piece: OrderPiece = {
       id: `piece-draft-${Date.now()}-${++this.draftCounter}`,
       orderId,
+      definitionId: part.id,
       name: part.name,
       description: part.description,
       dimensions: part.dimensions.map(({ key }) => `${key}: ${values[key]}m`).join(', '),
@@ -516,12 +440,26 @@ export class OrderPiecesService {
   }
 
   /**
-   * Commits every drafted piece to the order and resets the state.
-   * @returns {void}
+   * Creates every drafted piece in its order through `OrderService.createPiece`, one request at
+   * a time. Each piece leaves the draft as soon as it is created, so a retry after a failure only
+   * sends the remaining ones; the draft is reset once all of them succeed. The caller must
+   * subscribe for the requests to fire.
+   * @returns {Observable<OrderPiece[]>} Stream emitting the created pieces.
    */
-  commitToOrder(): void {
-    this.orderService.addPieces(this.addedPieces());
-    this.reset();
+  commitToOrder(): Observable<OrderPiece[]> {
+    const drafts = this.addedPieces();
+    if (drafts.length === 0) return of([]);
+
+    return concat(
+      ...drafts.map((draft) =>
+        this.orderService
+          .createPiece(draft.orderId, draft)
+          .pipe(tap(() => this.removePiece(draft.id))),
+      ),
+    ).pipe(
+      toArray(),
+      tap(() => this.reset()),
+    );
   }
 
   /**
@@ -574,51 +512,73 @@ export class OrderPiecesService {
   }
 
   /**
-   * Creates a custom part from the "new part" form, makes it available in the
-   * catalog and drafts it as a piece of the order.
+   * Creates a custom part through `POST /piece-definitions` (`createPieceDefinition`, multipart),
+   * makes it available in the catalog and drafts it as a piece of the order once the request
+   * succeeds. The caller must subscribe for the request to fire.
    * @param {string} orderId - Identifier of the order receiving the piece.
    * @param {NewPartPayload} payload - Data collected by the form.
-   * @returns {OrderPiece} The drafted piece.
+   * @returns {Observable<OrderPiece>} Stream emitting the drafted piece.
    */
-  addCustomPart(orderId: string, payload: NewPartPayload): OrderPiece {
+  addCustomPart(orderId: string, payload: NewPartPayload): Observable<OrderPiece> {
     const name = payload.name.trim();
     const notes = payload.notes.trim();
-    const id = ++this.draftCounter;
     const unitArea = roundArea(calculateCustomPartArea(payload.dimensions));
 
-    const part: CatalogPart = {
-      id: `part-custom-${Date.now()}-${id}`,
-      code: `PC-${String(id).padStart(3, '0')}`,
-      name,
-      initials: name.slice(0, 2).toUpperCase(),
-      description: notes || name,
-      imageUrl: payload.photoUrl,
-      dimensions: payload.dimensions.map(({ key, value }) => ({
-        key,
-        label: key,
-        defaultValue: value,
-      })),
-      isCustom: true,
-      material: payload.material,
-      areaOf: (values) =>
-        calculateCustomPartArea(payload.dimensions.map(({ key }) => ({ key, value: values[key] }))),
-    };
-    this.catalog.update((parts) => [part, ...parts]);
+    const formData = new FormData();
+    formData.append(
+      'data',
+      JSON.stringify({
+        name,
+        dimension_schema: payload.dimensions.map(({ key }) => key),
+        // TODO(api): `notes` and `material` are not in CreatePieceDefinitionRequest; do not send until confirmed.
+        // description: notes,
+        // material: payload.material,
+      }),
+    );
+    const image = payload.photoUrl ? dataUrlToBlob(payload.photoUrl) : null;
+    if (image) formData.append('image', image, `part.${image.type.split('/')[1] ?? 'png'}`);
 
-    const piece: OrderPiece = {
-      id: `piece-draft-${Date.now()}-${id}`,
-      orderId,
-      name,
-      description: part.description,
-      dimensions: payload.dimensions.map(({ key, value }) => `${key}: ${value}m`).join(', '),
-      unitArea,
-      quantity: Math.max(1, payload.quantity),
-      status: 'pending',
-      material: payload.material,
-      ...(payload.photoUrl ? { photoUrl: payload.photoUrl } : {}),
-    };
-    this.addedPieces.update((pieces) => [...pieces, piece]);
-    return piece;
+    return this.http
+      .post<PieceDefinitionApiResponse>(`${environment.apiUrl}/piece-definitions`, formData)
+      .pipe(
+        map((definition) => {
+          const id = ++this.draftCounter;
+          const part: CatalogPart = {
+            ...mapPieceDefinition(definition),
+            code: `PC-${String(id).padStart(3, '0')}`,
+            description: notes || name,
+            imageUrl: payload.photoUrl ?? resolveApiImageUrl(definition.image_url),
+            dimensions: payload.dimensions.map(({ key, value }) => ({
+              key,
+              label: key,
+              defaultValue: value,
+            })),
+            isCustom: true,
+            material: payload.material,
+            areaOf: (values) =>
+              calculateCustomPartArea(
+                payload.dimensions.map(({ key }) => ({ key, value: values[key] })),
+              ),
+          };
+          this.catalog.update((parts) => [part, ...parts]);
+
+          const piece: OrderPiece = {
+            id: `piece-draft-${Date.now()}-${id}`,
+            orderId,
+            definitionId: definition.id,
+            name,
+            description: part.description,
+            dimensions: formatPieceDimensions(payload.dimensions),
+            unitArea,
+            quantity: Math.max(1, payload.quantity),
+            status: 'pending',
+            material: payload.material,
+            ...(payload.photoUrl ? { photoUrl: payload.photoUrl } : {}),
+          };
+          this.addedPieces.update((pieces) => [...pieces, piece]);
+          return piece;
+        }),
+      );
   }
 
   /**

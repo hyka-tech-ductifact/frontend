@@ -59,7 +59,7 @@ export class OrderDetailMobileComponent {
   readonly isDeleteModalOpen = signal(false);
 
   /** Whether the displayed order has already been marked as "ordered". */
-  readonly isOrdered = computed(() => this.order()?.status === 'ordered');
+  readonly isOrdered = computed(() => this.order()?.status === 'completed');
 
   /** Pieces enriched with initials, parsed dimension chips and line totals. */
   readonly pieceViews = computed<PieceView[]>(() =>

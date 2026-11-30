@@ -76,27 +76,60 @@ export class EditPieceComponent implements OnInit {
       .getOrderPieces(orderId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((pieces) => this.pieces.set(pieces));
+
+    this.orderService
+      .loadOrderPieces(orderId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        /**
+         * Logs the failed load; the view keeps what is already in memory.
+         * @param {unknown} error - The HTTP error.
+         */
+        error: (error: unknown) => console.error('Failed to load pieces:', error),
+      });
   }
 
   /**
-   * Saves the edited values and returns to the order detail.
+   * Saves the edited values through `OrderService.updatePiece` and returns to the order detail
+   * once the piece is updated.
    * @param {PieceChanges} changes - Edited dimensions, unit area and quantity.
    * @returns {void}
    */
   protected onSave(changes: PieceChanges): void {
     const pieceId = this.pieceId();
-    if (pieceId) this.orderService.updatePiece(pieceId, changes);
-    this.goBack();
+    if (!pieceId) return;
+    this.orderService.updatePiece(pieceId, changes).subscribe({
+      /**
+       * Returns to the order detail.
+       */
+      next: () => this.goBack(),
+      /**
+       * Logs the failed update; the view stays on the piece.
+       * @param {unknown} error - The HTTP error.
+       */
+      error: (error: unknown) => console.error('Failed to update piece:', error),
+    });
   }
 
   /**
-   * Deletes the piece and returns to the order detail.
+   * Deletes the piece through `OrderService.deletePiece` and returns to the order detail
+   * once it is deleted.
    * @returns {void}
    */
   protected onDelete(): void {
     const pieceId = this.pieceId();
-    if (pieceId) this.orderService.deletePiece(pieceId);
-    this.goBack();
+    if (!pieceId) return;
+    this.orderService.deletePiece(pieceId).subscribe({
+      /**
+       * Returns to the order detail.
+       */
+      next: () => this.goBack(),
+      /**
+       * Logs the failed deletion; the view stays on the piece.
+       * @param {unknown} error - The HTTP error.
+       */
+      error: (error: unknown) => console.error('Failed to delete piece:', error),
+    });
   }
 
   /**

@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { of, switchMap } from 'rxjs';
 import { DeviceService } from '../../../core/services/device.service';
 import { CustomDimension, OrderPiecesService } from '../../../core/services/order-pieces.service';
 import { Order, OrderPiece, OrderService } from '../../../core/services/order.service';
@@ -81,6 +82,24 @@ export class OrderDetailComponent implements OnInit {
       .getOrderPieces(orderId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((pieces) => this.pieces.set(pieces));
+
+    // The order is resolved from its project's list, so load it when opened directly by URL.
+    const projectId = this.projectId();
+    const orders$ = projectId
+      ? this.orderService.loadOrdersByProjectId(projectId)
+      : of<Order[]>([]);
+    orders$
+      .pipe(
+        switchMap(() => this.orderService.loadOrderPieces(orderId)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        /**
+         * Logs the failed load; the view keeps what is already in memory.
+         * @param {unknown} error - The HTTP error.
+         */
+        error: (error: unknown) => console.error('Failed to load order detail:', error),
+      });
   }
 
   /**
@@ -139,24 +158,39 @@ export class OrderDetailComponent implements OnInit {
   }
 
   /**
-   * Marks the displayed order as "ordered".
+   * Marks the displayed order as completed through `OrderService.updateOrderStatus`.
    * @returns {void}
    */
   protected onMarkAsOrdered(): void {
     const order = this.order();
     if (!order) return;
-    this.orderService.updateOrderStatus(order.id, 'ordered');
+    this.orderService.updateOrderStatus(order.id, 'completed').subscribe({
+      /**
+       * Logs the failed update; the order keeps its current status.
+       * @param {unknown} error - The HTTP error.
+       */
+      error: (error: unknown) => console.error('Failed to update order status:', error),
+    });
   }
 
   /**
-   * Deletes the displayed order and returns to the project's orders list.
+   * Deletes the displayed order and returns to the project's orders list once it is deleted.
    * @returns {void}
    */
   protected onDeleteOrder(): void {
     const order = this.order();
     if (!order) return;
-    this.orderService.deleteOrder(order.id);
-    this.goBack();
+    this.orderService.deleteOrder(order.id).subscribe({
+      /**
+       * Returns to the project's orders list.
+       */
+      next: () => this.goBack(),
+      /**
+       * Logs the failed deletion; the view stays on the order.
+       * @param {unknown} error - The HTTP error.
+       */
+      error: (error: unknown) => console.error('Failed to delete order:', error),
+    });
   }
 
   /**
@@ -165,7 +199,13 @@ export class OrderDetailComponent implements OnInit {
    * @returns {void}
    */
   protected onSavePiece(edit: PieceEdit): void {
-    this.orderService.updatePiece(edit.pieceId, edit.changes);
+    this.orderService.updatePiece(edit.pieceId, edit.changes).subscribe({
+      /**
+       * Logs the failed update; the piece keeps its current values.
+       * @param {unknown} error - The HTTP error.
+       */
+      error: (error: unknown) => console.error('Failed to update piece:', error),
+    });
   }
 
   /**
@@ -174,6 +214,12 @@ export class OrderDetailComponent implements OnInit {
    * @returns {void}
    */
   protected onDeletePiece(pieceId: string): void {
-    this.orderService.deletePiece(pieceId);
+    this.orderService.deletePiece(pieceId).subscribe({
+      /**
+       * Logs the failed deletion; the piece list is left untouched.
+       * @param {unknown} error - The HTTP error.
+       */
+      error: (error: unknown) => console.error('Failed to delete piece:', error),
+    });
   }
 }

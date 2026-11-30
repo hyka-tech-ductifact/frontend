@@ -69,7 +69,7 @@ export class OrderMobileComponent {
 
   /** Orders already marked as "ordered". */
   readonly orderedOrders = computed(() =>
-    this.orders().filter((order) => order.status === 'ordered'),
+    this.orders().filter((order) => order.status === 'completed'),
   );
 
   /** Number of orders still pending. */

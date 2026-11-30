@@ -76,7 +76,7 @@ export class OrderWebComponent {
 
   /** Orders already marked as "ordered". */
   readonly orderedOrders = computed(() =>
-    this.orders().filter((order) => order.status === 'ordered'),
+    this.orders().filter((order) => order.status === 'completed'),
   );
 
   /** Sum of the square meters across every order of the project. */

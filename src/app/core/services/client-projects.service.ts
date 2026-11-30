@@ -1,66 +1,33 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import type { Client } from '../models/client.model';
 import type { CreateProjectDto, Project, ProjectStatus } from '../models/project.model';
 
-/** Shape of a single project as returned by the backend API. */
+/** Shape of a single project as returned by the API (`ProjectResponse`). */
 interface ProjectApiResponse {
   id: string;
   name: string;
-  address: string;
-  manager_name: string;
-  phone: string;
-  description: string;
+  address?: string;
+  manager_name?: string;
+  phone?: string;
+  description?: string;
   client_id: string;
+  // TODO(api): `status` is pending in the API contract (not in ProjectResponse yet).
+  // status?: string;
+  // TODO(api): `total_meters` is pending in the API contract (not in ProjectResponse yet).
+  // total_meters?: number;
 }
 
-/** Shape of the paginated project list response returned by the backend API. */
+/** Shape of the paginated project list returned by `listProjects` (`PaginatedProjectResponse`). */
 interface ListProjectApiResponse {
   data: ProjectApiResponse[];
+  page: number;
+  page_size: number;
+  total_items: number;
+  total_pages: number;
 }
-
-/** Mock client used as a fallback when the API is unavailable during development. */
-const MOCK_CLIENT: Client = {
-  id: '550e8400-e29b-41d4-a716-446655440000',
-  name: 'Hotel Mediterráneo',
-  phone: '+34 963 123 456',
-  email: 'contact@hotelmediterraneo.es',
-  description: 'Main construction partner',
-  user_id: '550e8400-e29b-41d4-a716-446655440000',
-};
-
-/** Mock projects mirroring the "Hotel Mediterráneo" HTML design mockups. */
-const MOCK_PROJECTS: Project[] = [
-  {
-    id: 'a1b2c3d4-0000-4000-8000-000000000001',
-    clientId: MOCK_CLIENT.id,
-    name: 'Climatización Planta 1 y 2',
-    description: 'Instalación de conductos para 60 habitaciones',
-    status: 'in_progress',
-    totalSquareMeters: 194.1,
-    createdAt: '2026-01-12',
-  },
-  {
-    id: 'a1b2c3d4-0000-4000-8000-000000000002',
-    clientId: MOCK_CLIENT.id,
-    name: 'Zona Spa y Piscina',
-    description: 'Sistema de climatización para área de spa',
-    status: 'not_started',
-    totalSquareMeters: 0,
-    createdAt: '2026-01-18',
-  },
-  {
-    id: 'a1b2c3d4-0000-4000-8000-000000000003',
-    clientId: MOCK_CLIENT.id,
-    name: 'Recepción Principal',
-    description: 'Instalación de cortinas de aire y split',
-    status: 'completed',
-    totalSquareMeters: 78.5,
-    createdAt: '2026-01-05',
-  },
-];
 
 /** Describes the next lifecycle status a project moves to when advanced. */
 const NEXT_STATUS: Record<ProjectStatus, ProjectStatus> = {
@@ -71,12 +38,13 @@ const NEXT_STATUS: Record<ProjectStatus, ProjectStatus> = {
 
 /**
  * Maps a backend project record to the frontend `Project` model.
- * The backend contract does not yet expose `status`/`totalSquareMeters`, so
- * newly resolved projects default to a fresh, not-started state.
+ * `status` and `totalSquareMeters` are not exposed by the API yet, so the values
+ * already held locally for the same project are preserved (never reset to defaults).
  * @param {ProjectApiResponse} response - Raw project record returned by the API.
+ * @param {Project | undefined} previous - Project with the same id already held locally, if any.
  * @returns {Project} The mapped frontend project.
  */
-function mapProjectResponse(response: ProjectApiResponse): Project {
+function mapProjectResponse(response: ProjectApiResponse, previous?: Project): Project {
   return {
     id: response.id,
     clientId: response.client_id,
@@ -85,35 +53,19 @@ function mapProjectResponse(response: ProjectApiResponse): Project {
     address: response.address || undefined,
     managerName: response.manager_name || undefined,
     phone: response.phone || undefined,
-    status: 'not_started',
-    totalSquareMeters: 0,
+    // TODO(api): read `status` from the response once the backend confirms it.
+    // status: (response.status as ProjectStatus | undefined) ?? previous?.status ?? 'not_started',
+    status: previous?.status ?? 'not_started',
+    // TODO(api): read `total_meters` from the response once the backend confirms it.
+    // totalSquareMeters: response.total_meters ?? previous?.totalSquareMeters ?? 0,
+    totalSquareMeters: previous?.totalSquareMeters ?? 0,
+    createdAt: previous?.createdAt,
   };
 }
 
 /**
- * Ensures the mock demo projects are present for the mock demo client,
- * appending any that are missing from the resolved list so the design
- * mockup cards stay visible alongside real, API-created projects.
- * @param {Project[]} projects - Projects resolved from the API.
- * @param {string} clientId - Identifier of the client the projects belong to.
- * @returns {Project[]} Projects guaranteed to include the mock demo projects.
- */
-function ensureMockProjectsPresent(projects: Project[], clientId: string): Project[] {
-  if (clientId !== MOCK_CLIENT.id) return projects;
-
-  const existingIds = new Set(projects.map((project) => project.id));
-  const missingMocks = MOCK_PROJECTS.filter((mock) => !existingIds.has(mock.id)).map((mock) => ({
-    ...mock,
-    clientId,
-  }));
-
-  return [...projects, ...missingMocks];
-}
-
-/**
  * API service for the "Client Projects" feature.
- * Resolves the owning client and lists its projects, falling back to mock
- * data so the feature renders cleanly while the backend contract evolves.
+ * Resolves the owning client and lists, creates and deletes its projects.
  */
 @Injectable({ providedIn: 'root' })
 export class ClientProjectsService {
@@ -129,47 +81,61 @@ export class ClientProjectsService {
   readonly error = signal<string | null>(null);
 
   /**
-   * Fetches a client by id, falling back to mock data when the request fails.
+   * Fetches a client through `GET /clients/{client_id}` (`getClient`).
    * @param {string} clientId - Unique client identifier.
-   * @returns {Observable<Client>} Stream emitting the resolved client.
+   * @returns {Observable<Client | null>} Stream emitting the client, or `null` when the request fails.
    */
-  getClientById(clientId: string): Observable<Client> {
+  getClientById(clientId: string): Observable<Client | null> {
     return this.http
       .get<Client>(`${environment.apiUrl}/clients/${clientId}`)
-      .pipe(catchError(() => of({ ...MOCK_CLIENT, id: clientId })));
+      .pipe(catchError(() => of(null)));
   }
 
   /**
-   * Loads the projects owned by a client and syncs the `projects` signal.
-   * Falls back to mock projects for the demo client when the request fails.
+   * Loads the projects owned by a client through `GET /clients/{client_id}/projects`
+   * (`listProjects`) and syncs the `projects` signal.
    * @param {string} clientId - Unique client identifier.
-   * @returns {Observable<Project[]>} Stream emitting the client's projects.
+   * @param {number} page - Page number to request (1-based).
+   * @param {number} pageSize - Number of projects per page (max 100).
+   * @returns {Observable<Project[]>} Stream emitting the client's projects (empty when the request fails).
    */
-  getClientProjects(clientId: string): Observable<Project[]> {
+  getClientProjects(clientId: string, page = 1, pageSize = 20): Observable<Project[]> {
     this.isLoading.set(true);
     this.error.set(null);
 
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('page_size', pageSize.toString());
+    // TODO(api): `status` (string) filter is pending in the API contract; do not send it yet.
+    // if (status) params = params.set('status', status);
+    // TODO(api): `total_meters` (number) is pending in the API contract; do not send it yet.
+    // if (totalMeters !== undefined) params = params.set('total_meters', totalMeters.toString());
+
     return this.http
-      .get<ListProjectApiResponse>(`${environment.apiUrl}/clients/${clientId}/projects`)
+      .get<ListProjectApiResponse>(`${environment.apiUrl}/clients/${clientId}/projects`, { params })
       .pipe(
-        map((response) => response.data.map((project) => mapProjectResponse(project))),
-        map((projects) => ensureMockProjectsPresent(projects, clientId)),
+        map((response) => {
+          const previousById = new Map(this.projects().map((project) => [project.id, project]));
+          return response.data.map((project) =>
+            mapProjectResponse(project, previousById.get(project.id)),
+          );
+        }),
         tap((projects) => {
           this.projects.set(projects);
           this.isLoading.set(false);
         }),
         catchError(() => {
-          const fallbackProjects = MOCK_PROJECTS.map((project) => ({ ...project, clientId }));
-          this.projects.set(fallbackProjects);
+          this.projects.set([]);
+          this.error.set('No se pudieron cargar los proyectos.');
           this.isLoading.set(false);
-          return of(fallbackProjects);
+          return of([]);
         }),
       );
   }
 
   /**
-   * Creates a project for a client through the API and appends it to the
-   * local project list on success.
+   * Creates a project through `POST /clients/{client_id}/projects` (`createProject`) and
+   * appends it to the local project list on success.
    * @param {string} clientId - Unique client identifier.
    * @param {CreateProjectDto} payload - The project payload to submit.
    * @returns {Observable<Project>} Stream emitting the created project.
@@ -194,11 +160,17 @@ export class ClientProjectsService {
   }
 
   /**
-   * Advances a project to its next lifecycle status.
+   * Advances a project to its next lifecycle status. Local state only: the endpoint
+   * that updates a project status is not defined in the API yet.
    * @param {string} projectId - Unique project identifier.
    * @returns {void}
    */
   advanceProjectStatus(projectId: string): void {
+    // TODO(api): confirm endpoint URL and HTTP method with user for updating a project status.
+    // const nextStatus = NEXT_STATUS[currentStatus];
+    // return this.http.<METHOD>(`${environment.apiUrl}/<TBD>`, { status: nextStatus }).pipe(
+    //   tap(() => this.setLocalStatus(projectId, nextStatus)),
+    // );
     this.projects.update((projects) =>
       projects.map((project) =>
         project.id === projectId ? { ...project, status: NEXT_STATUS[project.status] } : project,
@@ -207,11 +179,19 @@ export class ClientProjectsService {
   }
 
   /**
-   * Removes a project from the local project list.
+   * Deletes a project through `DELETE /projects/{project_id}` (`deleteProject`) and removes it
+   * from the local list once the request succeeds. The caller must subscribe for the request
+   * to fire. Always sends `cascade=true` so projects with orders can be deleted.
    * @param {string} projectId - Unique project identifier.
-   * @returns {void}
+   * @returns {Observable<void>} Stream that completes when the project is deleted.
    */
   deleteProject(projectId: string): Observable<void> {
-    return this.http.delete<void>(`${environment.apiUrl}/projects/${projectId}`);
+    const params = new HttpParams().set('cascade', 'true');
+
+    return this.http.delete<void>(`${environment.apiUrl}/projects/${projectId}`, { params }).pipe(
+      tap(() => {
+        this.projects.update((projects) => projects.filter((project) => project.id !== projectId));
+      }),
+    );
   }
 }

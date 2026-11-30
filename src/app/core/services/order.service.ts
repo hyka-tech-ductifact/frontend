@@ -1,11 +1,11 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, Injector, computed, inject, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
-import { map, tap, type Observable } from 'rxjs';
+import { map, tap, throwError, type Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
-/** Lifecycle status of an order (and its pieces). */
-export type OrderStatus = 'pending' | 'ordered';
+/** Lifecycle status of an order, as defined by the API (`OrderStatus`). */
+export type OrderStatus = 'pending' | 'completed';
 
 /** Priority assigned to an order when it is created. */
 export type OrderPriority = 'normal' | 'alta' | 'urgente';
@@ -16,6 +16,15 @@ export type OrderCategory = 'conductos' | 'materiales' | 'herramientas';
 /** Material a custom piece is made of. */
 export type PartMaterial = 'fiber' | 'sheet';
 
+/** One measurement row of a piece or custom part. */
+export interface CustomDimension {
+  /** Short key of the dimension (e.g. `a`, `L`). */
+  key: string;
+
+  /** Value in meters. */
+  value: number;
+}
+
 /** A single piece included in an order. */
 export interface OrderPiece {
   /** Unique piece identifier. */
@@ -23,6 +32,9 @@ export interface OrderPiece {
 
   /** Identifier of the order this piece belongs to. */
   orderId: string;
+
+  /** Identifier of the piece definition (shape template) the piece was created from. */
+  definitionId?: string;
 
   /** Display name of the piece (e.g. "Conducto Rectangular"). */
   name: string;
@@ -39,7 +51,7 @@ export interface OrderPiece {
   /** Number of units ordered for this piece. */
   quantity: number;
 
-  /** Lifecycle status of the piece, mirrors its owning order by default. */
+  /** Lifecycle status of the piece, mirrors its owning order. */
   status: OrderStatus;
 
   /** Material of a custom piece. */
@@ -117,269 +129,151 @@ export interface NewOrderPayload {
   deliveryDate?: string;
 }
 
-/** Shape of a single order as returned by the backend API. */
+/** Fields of an order that can be changed through `PUT /orders/{order_id}` (`UpdateOrderRequest`). */
+export interface UpdateOrderPayload {
+  /** New title of the order. */
+  title?: string;
+
+  /** New status of the order. */
+  status?: OrderStatus;
+}
+
+/** Shape of a single order as returned by the API (`OrderResponse`). */
 interface OrderApiResponse {
   id: string;
   title: string;
-  status: string;
-  description: string;
+  status: OrderStatus;
   project_id: string;
+  // TODO(api): `description` is not part of OrderResponse; confirm with backend before reading it.
+  // description?: string;
+}
+
+/** Shape of the paginated order list returned by `listOrders` (`PaginatedOrderResponse`). */
+interface PaginatedOrderApiResponse {
+  data: OrderApiResponse[];
+  page: number;
+  page_size: number;
+  total_items: number;
+  total_pages: number;
+}
+
+/** Shape of a single piece as returned by the API (`PieceResponse`). */
+interface PieceApiResponse {
+  id: string;
+  title: string;
+  definition_id: string;
+  dimensions: Record<string, number>;
+  quantity: number;
+  order_id: string;
+}
+
+/** Shape of the paginated piece list returned by `listPieces` (`PaginatedPieceResponse`). */
+interface PaginatedPieceApiResponse {
+  data: PieceApiResponse[];
+  page: number;
+  page_size: number;
+  total_items: number;
+  total_pages: number;
+}
+
+/**
+ * Parses the dimensions summary of a piece (e.g. `a: 0.4m, b: 0.3m`) into rows.
+ * @param {string} summary - Dimensions summary stored in the piece.
+ * @returns {CustomDimension[]} One row per dimension, with values in meters.
+ */
+export function parsePieceDimensions(summary: string): CustomDimension[] {
+  return summary
+    .split(',')
+    .map((part) => part.split(':').map((text) => text.trim()))
+    .filter(([key]) => key)
+    .map(([key, value]) => ({ key, value: parseFloat(value ?? '') || 0 }));
+}
+
+/**
+ * Builds the dimensions summary of a piece (e.g. `a: 0.4m, b: 0.3m`) from rows.
+ * @param {CustomDimension[]} dimensions - Rows with values in meters.
+ * @returns {string} Dimensions summary to store in the piece.
+ */
+export function formatPieceDimensions(dimensions: CustomDimension[]): string {
+  return dimensions.map(({ key, value }) => `${key}: ${value}m`).join(', ');
+}
+
+/**
+ * Converts a dimensions summary into the `dimensions` map expected by the API.
+ * @param {string} summary - Dimensions summary (e.g. `a: 0.4m, b: 0.3m`).
+ * @returns {Record<string, number>} Dimension values keyed by dimension label.
+ */
+export function toDimensionValues(summary: string): Record<string, number> {
+  return Object.fromEntries(parsePieceDimensions(summary).map(({ key, value }) => [key, value]));
 }
 
 /**
  * Maps a backend order record to the frontend `Order` model.
- * Fields not yet exposed by the backend contract fall back to neutral defaults.
+ * Fields not exposed by the API (description, price, totals, ...) keep the values already
+ * held locally for the same order, or neutral defaults for a new one.
  * @param {OrderApiResponse} response - Raw order record returned by the API.
+ * @param {Order | undefined} previous - Order with the same id already held locally, if any.
  * @returns {Order} The mapped frontend order.
  */
-function mapOrderResponse(response: OrderApiResponse): Order {
+function mapOrderResponse(response: OrderApiResponse, previous?: Order): Order {
   return {
     id: response.id,
     projectId: response.project_id,
     code: response.title,
-    description: response.description ?? '',
-    totalPrice: 0,
-    clientName: '',
-    status: response.status === 'ordered' ? 'ordered' : 'pending',
-    totalPieces: 0,
-    totalArea: 0,
-    createdAt: new Date().toISOString(),
+    // TODO(api): read `description` from the response once the backend confirms it.
+    // description: response.description ?? '',
+    description: previous?.description ?? '',
+    totalPrice: previous?.totalPrice ?? 0,
+    clientName: previous?.clientName ?? '',
+    status: response.status === 'completed' ? 'completed' : 'pending',
+    totalPieces: previous?.totalPieces ?? 0,
+    totalArea: previous?.totalArea ?? 0,
+    // TODO(api): `created_at` is not part of OrderResponse; read it once the backend confirms it.
+    createdAt: previous?.createdAt ?? new Date().toISOString(),
+    priority: previous?.priority,
+    category: previous?.category,
+    deliveryDate: previous?.deliveryDate,
   };
 }
 
-/** Mock pieces used as a fallback so the UI renders during development. */
-const MOCK_PIECES: OrderPiece[] = [
-  // order-001
-  {
-    id: 'piece-001',
-    description: 'Conducto recto de sección rectangular',
-    unitArea: 2.8,
-    orderId: 'order-001',
-    name: 'Conducto Rectangular',
-    dimensions: 'a: 0.4m, b: 0.3m, L: 2m',
-    quantity: 12,
-    status: 'pending',
-  },
-  {
-    id: 'piece-002',
-    description: 'Reducción para cambio de sección',
-    unitArea: 1.6,
-    orderId: 'order-001',
-    name: 'Reducción Concéntrica',
-    dimensions: 'a1: 0.5m, a2: 0.3m, L: 1.5m',
-    quantity: 6,
-    status: 'pending',
-  },
-  {
-    id: 'piece-003',
-    description: 'Codo rectangular de 90 grados para cambio de dirección',
-    unitArea: 1.2,
-    orderId: 'order-001',
-    name: 'Codo 90° Rectangular',
-    dimensions: 'a: 0.4m, b: 0.3m, R: 0.5m',
-    quantity: 8,
-    status: 'pending',
-  },
-  // order-002
-  {
-    id: 'piece-004',
-    description: 'Conducto recto de sección circular',
-    unitArea: 3.77,
-    orderId: 'order-002',
-    name: 'Conducto Circular',
-    dimensions: 'D: 0.3m, L: 4m',
-    quantity: 10,
-    status: 'ordered',
-  },
-  {
-    id: 'piece-005',
-    description: 'Derivación en T para ramales secundarios',
-    unitArea: 0.84,
-    orderId: 'order-002',
-    name: 'Derivación en T',
-    dimensions: 'a: 0.4m, b: 0.3m, L: 0.6m',
-    quantity: 5,
-    status: 'ordered',
-  },
-  // order-003
-  {
-    id: 'piece-006',
-    description: 'Conducto recto de sección rectangular',
-    unitArea: 4,
-    orderId: 'order-003',
-    name: 'Conducto Rectangular',
-    dimensions: 'a: 0.6m, b: 0.4m, L: 2m',
-    quantity: 14,
-    status: 'pending',
-  },
-  {
-    id: 'piece-007',
-    description: 'Codo rectangular de 45 grados',
-    unitArea: 1.5,
-    orderId: 'order-003',
-    name: 'Codo 45° Rectangular',
-    dimensions: 'a: 0.6m, b: 0.4m, R: 0.6m',
-    quantity: 4,
-    status: 'pending',
-  },
-  // order-004
-  {
-    id: 'piece-008',
-    description: 'Transición entre conducto rectangular y circular',
-    unitArea: 1.1,
-    orderId: 'order-004',
-    name: 'Transición Rectangular-Circular',
-    dimensions: 'a: 0.5m, b: 0.3m, D: 0.3m',
-    quantity: 6,
-    status: 'pending',
-  },
-  {
-    id: 'piece-009',
-    description: 'Conducto recto de sección circular',
-    unitArea: 3.77,
-    orderId: 'order-004',
-    name: 'Conducto Circular',
-    dimensions: 'D: 0.4m, L: 3m',
-    quantity: 9,
-    status: 'pending',
-  },
-  {
-    id: 'piece-010',
-    description: 'Caja de distribución de aire de impulsión',
-    unitArea: 1.84,
-    orderId: 'order-004',
-    name: 'Plenum de Impulsión',
-    dimensions: 'a: 0.8m, b: 0.5m, h: 0.4m',
-    quantity: 2,
-    status: 'pending',
-  },
-  // order-005
-  {
-    id: 'piece-011',
-    description: 'Conducto recto de sección rectangular',
-    unitArea: 3.2,
-    orderId: 'order-005',
-    name: 'Conducto Rectangular',
-    dimensions: 'a: 0.5m, b: 0.3m, L: 2m',
-    quantity: 8,
-    status: 'ordered',
-  },
-  {
-    id: 'piece-012',
-    description: 'Reducción con eje desplazado',
-    unitArea: 1.1,
-    orderId: 'order-005',
-    name: 'Reducción Excéntrica',
-    dimensions: 'a1: 0.5m, a2: 0.3m, L: 1m',
-    quantity: 3,
-    status: 'ordered',
-  },
-  // order-006
-  {
-    id: 'piece-013',
-    description: 'Codo rectangular de 90 grados',
-    unitArea: 0.7,
-    orderId: 'order-006',
-    name: 'Codo 90° Rectangular',
-    dimensions: 'a: 0.3m, b: 0.2m, R: 0.4m',
-    quantity: 6,
-    status: 'pending',
-  },
-  {
-    id: 'piece-014',
-    description: 'Conducto recto de sección rectangular',
-    unitArea: 2,
-    orderId: 'order-006',
-    name: 'Conducto Rectangular',
-    dimensions: 'a: 0.3m, b: 0.2m, L: 2m',
-    quantity: 5,
-    status: 'pending',
-  },
-];
-
-/** Mock orders, tied to existing mock project ids, used as a fallback during development. */
-const MOCK_ORDERS: Order[] = [
-  // Project: Climatización Planta 1 y 2
-  {
-    id: 'order-001',
-    projectId: 'a1b2c3d4-0000-4000-8000-000000000001',
-    code: 'Conductos Principales Planta 1',
-    description: 'Conductos principales para habitaciones 101-130',
-    totalPrice: 2850,
-    clientName: 'Hotel Mediterráneo',
-    status: 'pending',
-    totalPieces: 26,
-    totalArea: 48.5,
-    createdAt: '2026-02-10',
-  },
-  {
-    id: 'order-002',
-    projectId: 'a1b2c3d4-0000-4000-8000-000000000001',
-    code: 'Derivaciones Habitaciones Planta 1',
-    description: 'Derivaciones y conexiones a unidades terminales',
-    totalPrice: 1980,
-    clientName: 'Hotel Mediterráneo',
-    status: 'ordered',
-    totalPieces: 15,
-    totalArea: 32.4,
-    createdAt: '2026-01-28',
-  },
-  {
-    id: 'order-003',
-    projectId: 'a1b2c3d4-0000-4000-8000-000000000001',
-    code: 'Conductos Principales Planta 2',
-    description: 'Conductos principales para habitaciones 201-230',
-    totalPrice: 3120,
-    clientName: 'Hotel Mediterráneo',
-    status: 'pending',
-    totalPieces: 18,
-    totalArea: 52.2,
-    createdAt: '2026-02-15',
-  },
-  // Project: Zona Spa y Piscina
-  {
-    id: 'order-004',
-    projectId: 'a1b2c3d4-0000-4000-8000-000000000002',
-    code: 'Impulsión Zona Spa',
-    description: 'Red de impulsión para el área de spa',
-    totalPrice: 1450,
-    clientName: 'Hotel Mediterráneo',
-    status: 'pending',
-    totalPieces: 17,
-    totalArea: 21.7,
-    createdAt: '2026-02-20',
-  },
-  // Project: Recepción Principal
-  {
-    id: 'order-005',
-    projectId: 'a1b2c3d4-0000-4000-8000-000000000003',
-    code: 'Conductos Recepción',
-    description: 'Conductos de climatización del vestíbulo',
-    totalPrice: 2240,
-    clientName: 'Hotel Mediterráneo',
-    status: 'ordered',
-    totalPieces: 11,
-    totalArea: 38.0,
-    createdAt: '2026-01-06',
-  },
-  {
-    id: 'order-006',
-    projectId: 'a1b2c3d4-0000-4000-8000-000000000003',
-    code: 'Cortinas de Aire y Split',
-    description: 'Soportes y accesorios de fijación',
-    totalPrice: 980,
-    clientName: 'Hotel Mediterráneo',
-    status: 'pending',
-    totalPieces: 11,
-    totalArea: 40.5,
-    createdAt: '2026-01-09',
-  },
-];
+/**
+ * Maps a backend piece record to the frontend `OrderPiece` model.
+ * Fields not exposed by the API (description, unit area, material, photo) keep the values
+ * already held locally for the same piece, or neutral defaults for a new one.
+ * @param {PieceApiResponse} response - Raw piece record returned by the API.
+ * @param {OrderStatus} status - Status of the owning order, which pieces mirror locally.
+ * @param {OrderPiece | undefined} previous - Piece with the same id (or its draft) held locally, if any.
+ * @returns {OrderPiece} The mapped frontend piece.
+ */
+function mapPieceResponse(
+  response: PieceApiResponse,
+  status: OrderStatus,
+  previous?: OrderPiece,
+): OrderPiece {
+  return {
+    id: response.id,
+    orderId: response.order_id,
+    definitionId: response.definition_id,
+    name: response.title,
+    dimensions: formatPieceDimensions(
+      Object.entries(response.dimensions).map(([key, value]) => ({ key, value })),
+    ),
+    // TODO(api): `description` is not part of PieceResponse; confirm with backend before reading it.
+    description: previous?.description ?? '',
+    // TODO(api): the unit area is not part of PieceResponse; confirm with backend before reading it.
+    unitArea: previous?.unitArea ?? 0,
+    quantity: response.quantity,
+    status,
+    // TODO(api): `material` and `photoUrl` are not part of PieceResponse; confirm with backend.
+    material: previous?.material,
+    photoUrl: previous?.photoUrl,
+  };
+}
 
 /**
- * Mock data service for the "Orders" feature.
- * Keeps orders and pieces in memory and exposes them as live Observables so
- * components stay in sync with mutations while the backend contract is defined.
+ * API-backed service for the "Orders" feature.
+ * Keeps the orders and pieces loaded from the API in memory and exposes them as live
+ * Observables so components stay in sync with every mutation.
  */
 @Injectable({ providedIn: 'root' })
 export class OrderService {
@@ -387,11 +281,11 @@ export class OrderService {
 
   private readonly injector = inject(Injector);
 
-  /** In-memory orders collection. */
-  private readonly orders = signal<Order[]>(MOCK_ORDERS);
+  /** Orders loaded from the API. */
+  private readonly orders = signal<Order[]>([]);
 
-  /** In-memory order pieces collection. */
-  private readonly pieces = signal<OrderPiece[]>(MOCK_PIECES);
+  /** Order pieces loaded from the API. */
+  private readonly pieces = signal<OrderPiece[]>([]);
 
   /**
    * Streams the orders that belong to a project, re-emitting on every change.
@@ -430,20 +324,64 @@ export class OrderService {
   }
 
   /**
-   * Creates an order through the API and appends it to the in-memory
-   * collection only when the request succeeds.
+   * Loads the orders of a project through `GET /projects/{project_id}/orders` (`listOrders`)
+   * and replaces the project's orders held in memory.
+   * @param {string} projectId - Unique identifier of the parent project.
+   * @param {number} page - Page number to request (1-based).
+   * @param {number} pageSize - Number of orders per page (max 100).
+   * @returns {Observable<Order[]>} Stream emitting the loaded orders.
+   */
+  loadOrdersByProjectId(projectId: string, page = 1, pageSize = 20): Observable<Order[]> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('page_size', pageSize.toString());
+
+    return this.http
+      .get<PaginatedOrderApiResponse>(`${environment.apiUrl}/projects/${projectId}/orders`, {
+        params,
+      })
+      .pipe(
+        map((response) => {
+          const previousById = new Map(this.orders().map((order) => [order.id, order]));
+          return response.data.map((order) => mapOrderResponse(order, previousById.get(order.id)));
+        }),
+        tap((loaded) => {
+          this.orders.update((current) => [
+            ...current.filter((order) => order.projectId !== projectId),
+            ...loaded,
+          ]);
+        }),
+      );
+  }
+
+  /**
+   * Creates an order through `POST /projects/{project_id}/orders` (`createOrder`) and
+   * appends it to the in-memory collection only when the request succeeds.
    * @param {NewOrderPayload} payload - Data collected by the new order form.
    * @param {string} projectId - Unique identifier of the owning project.
    * @returns {Observable<Order>} Stream emitting the created order.
    */
   createOrder(payload: NewOrderPayload, projectId: string): Observable<Order> {
+    const body = {
+      title: payload.code,
+      // TODO(api): `description`, `priority`, `category` and `deliveryDate` are not in CreateOrderRequest; do not send until confirmed.
+      // description: payload.description,
+      // priority: payload.priority,
+      // category: payload.category,
+      // delivery_date: payload.deliveryDate,
+    };
+
     return this.http
-      .post<OrderApiResponse>(`${environment.apiUrl}/projects/${projectId}/orders`, {
-        title: payload.code,
-        description: payload.description,
-      })
+      .post<OrderApiResponse>(`${environment.apiUrl}/projects/${projectId}/orders`, body)
       .pipe(
-        map((response) => mapOrderResponse(response)),
+        map((response) => ({
+          ...mapOrderResponse(response),
+          // Local-only values collected by the form until the API supports them.
+          description: payload.description,
+          priority: payload.priority,
+          category: payload.category,
+          deliveryDate: payload.deliveryDate,
+        })),
         tap((order) => {
           this.orders.update((orders) => [...orders, order]);
         }),
@@ -451,71 +389,199 @@ export class OrderService {
   }
 
   /**
-   * Removes an order and its pieces from the in-memory collections.
-   * @param {string} orderId - Unique identifier of the order to delete.
-   * @returns {void}
+   * Updates an order through `PUT /orders/{order_id}` (`updateOrder`) and syncs the
+   * in-memory order (and, when the status changes, the status mirrored by its pieces).
+   * @param {string} orderId - Unique identifier of the order to update.
+   * @param {UpdateOrderPayload} changes - Fields to update.
+   * @returns {Observable<Order>} Stream emitting the updated order.
    */
-  deleteOrder(orderId: string): Observable<void> {
-    return this.http.delete<void>(`${environment.apiUrl}/orders/${orderId}`);
+  updateOrder(orderId: string, changes: UpdateOrderPayload): Observable<Order> {
+    return this.http
+      .put<OrderApiResponse>(`${environment.apiUrl}/orders/${orderId}`, changes)
+      .pipe(
+        map((response) =>
+          mapOrderResponse(
+            response,
+            this.orders().find((order) => order.id === orderId),
+          ),
+        ),
+        tap((updated) => {
+          this.orders.update((current) =>
+            current.map((order) => (order.id === orderId ? updated : order)),
+          );
+          this.pieces.update((current) =>
+            current.map((piece) =>
+              piece.orderId === orderId ? { ...piece, status: updated.status } : piece,
+            ),
+          );
+        }),
+      );
   }
 
   /**
-   * Appends pieces to their orders and refreshes each order's piece and area totals.
-   * @param {OrderPiece[]} newPieces - Pieces to add to the in-memory collection.
-   * @returns {void}
+   * Updates the status of an existing order through `PUT /orders/{order_id}`.
+   * @param {string} orderId - Unique identifier of the order to update.
+   * @param {OrderStatus} status - New status value to apply.
+   * @returns {Observable<Order>} Stream emitting the updated order.
    */
-  addPieces(newPieces: OrderPiece[]): void {
-    if (newPieces.length === 0) return;
+  updateOrderStatus(orderId: string, status: OrderStatus): Observable<Order> {
+    return this.updateOrder(orderId, { status });
+  }
 
-    this.pieces.update((current) => [...current, ...newPieces]);
-    this.orders.update((current) =>
-      current.map((order) => {
-        const added = newPieces.filter((piece) => piece.orderId === order.id);
-        return added.length === 0
-          ? order
-          : {
-              ...order,
-              totalPieces: order.totalPieces + added.reduce((sum, p) => sum + p.quantity, 0),
-              totalArea:
-                order.totalArea + added.reduce((sum, p) => sum + p.unitArea * p.quantity, 0),
-            };
+  /**
+   * Deletes an order through `DELETE /orders/{order_id}` (`deleteOrder`) and removes it and
+   * its pieces from memory once the request succeeds. The caller must subscribe for the
+   * request to fire. Always sends `cascade=true` so orders with pieces can be deleted.
+   * @param {string} orderId - Unique identifier of the order to delete.
+   * @returns {Observable<void>} Stream that completes when the order is deleted.
+   */
+  deleteOrder(orderId: string): Observable<void> {
+    const params = new HttpParams().set('cascade', 'true');
+
+    return this.http.delete<void>(`${environment.apiUrl}/orders/${orderId}`, { params }).pipe(
+      tap(() => {
+        this.orders.update((current) => current.filter((order) => order.id !== orderId));
+        this.pieces.update((current) => current.filter((piece) => piece.orderId !== orderId));
       }),
     );
   }
 
   /**
-   * Removes a single piece from its order and updates the order totals.
-   * @param {string} pieceId - Unique identifier of the piece to delete.
-   * @returns {void}
+   * Loads the pieces of an order through `GET /orders/{order_id}/pieces` (`listPieces`),
+   * replaces the order's pieces held in memory and refreshes its piece count.
+   * @param {string} orderId - Unique identifier of the owning order.
+   * @param {number} page - Page number to request (1-based).
+   * @param {number} pageSize - Number of pieces per page (max 100).
+   * @returns {Observable<OrderPiece[]>} Stream emitting the loaded pieces.
    */
-  deletePiece(pieceId: string): void {
-    const piece = this.pieces().find((candidate) => candidate.id === pieceId);
-    if (!piece) return;
+  loadOrderPieces(orderId: string, page = 1, pageSize = 20): Observable<OrderPiece[]> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('page_size', pageSize.toString());
 
-    this.pieces.update((current) => current.filter((candidate) => candidate.id !== pieceId));
-    this.adjustOrderTotals(piece.orderId, -piece.quantity, -piece.unitArea * piece.quantity);
+    return this.http
+      .get<PaginatedPieceApiResponse>(`${environment.apiUrl}/orders/${orderId}/pieces`, { params })
+      .pipe(
+        map((response) => {
+          const previousById = new Map(this.pieces().map((piece) => [piece.id, piece]));
+          const status = this.statusOfOrder(orderId);
+          return response.data.map((piece) =>
+            mapPieceResponse(piece, status, previousById.get(piece.id)),
+          );
+        }),
+        tap((loaded) => {
+          this.pieces.update((current) => [
+            ...current.filter((piece) => piece.orderId !== orderId),
+            ...loaded,
+          ]);
+          // TODO(api): the area totals are not exposed by the API; only the piece count is synced.
+          this.orders.update((current) =>
+            current.map((order) =>
+              order.id === orderId
+                ? { ...order, totalPieces: loaded.reduce((sum, p) => sum + p.quantity, 0) }
+                : order,
+            ),
+          );
+        }),
+      );
   }
 
   /**
-   * Updates the dimensions, area and quantity of a piece and refreshes the order totals.
+   * Adds a piece to an order through `POST /orders/{order_id}/pieces` (`createPiece`) and
+   * appends it to memory once the request succeeds.
+   * @param {string} orderId - Unique identifier of the order receiving the piece.
+   * @param {OrderPiece} draft - Drafted piece; `definitionId` must reference a piece definition.
+   * @returns {Observable<OrderPiece>} Stream emitting the created piece.
+   */
+  createPiece(orderId: string, draft: OrderPiece): Observable<OrderPiece> {
+    if (!draft.definitionId) {
+      return throwError(() => new Error('A piece definition id is required to create a piece.'));
+    }
+
+    const body = {
+      title: draft.name,
+      definition_id: draft.definitionId,
+      dimensions: toDimensionValues(draft.dimensions),
+      quantity: draft.quantity,
+    };
+
+    return this.http
+      .post<PieceApiResponse>(`${environment.apiUrl}/orders/${orderId}/pieces`, body)
+      .pipe(
+        map((response) => mapPieceResponse(response, this.statusOfOrder(orderId), draft)),
+        tap((piece) => {
+          this.pieces.update((current) => [...current, piece]);
+          this.adjustOrderTotals(orderId, piece.quantity, piece.unitArea * piece.quantity);
+        }),
+      );
+  }
+
+  /**
+   * Updates a piece through `PUT /orders/{order_id}/pieces/{piece_id}` (`updatePiece`) and
+   * syncs the in-memory piece and the order totals once the request succeeds.
    * @param {string} pieceId - Unique identifier of the piece to update.
    * @param {PieceChanges} changes - New dimensions, unit area and quantity.
-   * @returns {void}
+   * @returns {Observable<OrderPiece>} Stream emitting the updated piece.
    */
-  updatePiece(pieceId: string, changes: PieceChanges): void {
+  updatePiece(pieceId: string, changes: PieceChanges): Observable<OrderPiece> {
     const piece = this.pieces().find((candidate) => candidate.id === pieceId);
-    if (!piece) return;
+    if (!piece) return throwError(() => new Error(`Piece ${pieceId} is not loaded.`));
 
-    this.pieces.update((current) =>
-      current.map((candidate) =>
-        candidate.id === pieceId ? { ...candidate, ...changes } : candidate,
-      ),
-    );
-    this.adjustOrderTotals(
-      piece.orderId,
-      changes.quantity - piece.quantity,
-      changes.unitArea * changes.quantity - piece.unitArea * piece.quantity,
-    );
+    const body = {
+      dimensions: toDimensionValues(changes.dimensions),
+      quantity: changes.quantity,
+      // TODO(api): the unit area is not in UpdatePieceRequest; it is kept as local state only.
+      // unit_area: changes.unitArea,
+    };
+
+    return this.http
+      .put<PieceApiResponse>(`${environment.apiUrl}/orders/${piece.orderId}/pieces/${pieceId}`, body)
+      .pipe(
+        map((response) => ({
+          ...mapPieceResponse(response, piece.status, piece),
+          unitArea: changes.unitArea,
+        })),
+        tap((updated) => {
+          this.pieces.update((current) =>
+            current.map((candidate) => (candidate.id === pieceId ? updated : candidate)),
+          );
+          this.adjustOrderTotals(
+            piece.orderId,
+            updated.quantity - piece.quantity,
+            updated.unitArea * updated.quantity - piece.unitArea * piece.quantity,
+          );
+        }),
+      );
+  }
+
+  /**
+   * Deletes a piece through `DELETE /orders/{order_id}/pieces/{piece_id}` (`deletePiece`)
+   * and removes it from memory, updating the order totals, once the request succeeds.
+   * The caller must subscribe for the request to fire.
+   * @param {string} pieceId - Unique identifier of the piece to delete.
+   * @returns {Observable<void>} Stream that completes when the piece is deleted.
+   */
+  deletePiece(pieceId: string): Observable<void> {
+    const piece = this.pieces().find((candidate) => candidate.id === pieceId);
+    if (!piece) return throwError(() => new Error(`Piece ${pieceId} is not loaded.`));
+
+    return this.http
+      .delete<void>(`${environment.apiUrl}/orders/${piece.orderId}/pieces/${pieceId}`)
+      .pipe(
+        tap(() => {
+          this.pieces.update((current) => current.filter((candidate) => candidate.id !== pieceId));
+          this.adjustOrderTotals(piece.orderId, -piece.quantity, -piece.unitArea * piece.quantity);
+        }),
+      );
+  }
+
+  /**
+   * Resolves the status of an order held in memory.
+   * @param {string} orderId - Unique identifier of the order.
+   * @returns {OrderStatus} The order status, `pending` when the order is not loaded.
+   */
+  private statusOfOrder(orderId: string): OrderStatus {
+    return this.orders().find((order) => order.id === orderId)?.status ?? 'pending';
   }
 
   /**
@@ -535,25 +601,6 @@ export class OrderService {
               totalArea: Math.max(0, order.totalArea + areaDelta),
             }
           : order,
-      ),
-    );
-  }
-
-  /**
-   * Updates the status of an existing order (and its pieces).
-   * @param {string} orderId - Unique identifier of the order to update.
-   * @param {string} status - New status value to apply.
-   * @returns {void}
-   */
-  updateOrderStatus(orderId: string, status: string): void {
-    const nextStatus = status as OrderStatus;
-
-    this.orders.update((current) =>
-      current.map((order) => (order.id === orderId ? { ...order, status: nextStatus } : order)),
-    );
-    this.pieces.update((current) =>
-      current.map((piece) =>
-        piece.orderId === orderId ? { ...piece, status: nextStatus } : piece,
       ),
     );
   }

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
+import { ToastController } from '@ionic/angular/standalone';
 import { DeviceService } from '../../../core/services/device.service';
 import { DimensionChange, OrderPiecesService } from '../../../core/services/order-pieces.service';
 import { AddPiecesMobileComponent } from './components/add-pieces-mobile/add-pieces-mobile.component';
@@ -19,6 +20,7 @@ import { AddPiecesWebComponent } from './components/add-pieces-web/add-pieces-we
 })
 export class AddPiecesComponent implements OnInit {
   private readonly router = inject(Router);
+  private readonly toastController = inject(ToastController);
 
   /** Service used to determine whether the app is running on a mobile device. */
   protected readonly deviceService = inject(DeviceService);
@@ -36,12 +38,22 @@ export class AddPiecesComponent implements OnInit {
   public readonly orderId = input<string>();
 
   /**
-   * Starts a draft for the order, keeping it when returning from the new part form.
+   * Starts a draft for the order (kept when returning from the new part form) and loads the
+   * piece definitions the user can pick from.
    * @returns {void}
    */
   ngOnInit(): void {
     const orderId = this.orderId();
     if (orderId) this.piecesService.startDraft(orderId);
+
+    this.piecesService.loadCatalog().subscribe({
+      /**
+       * Tells the user the catalog could not be loaded.
+       * @param {unknown} error - The HTTP error.
+       * @returns {void}
+       */
+      error: (error: unknown) => void this.showError('Could not load the parts catalog.', error),
+    });
   }
 
   /**
@@ -81,12 +93,41 @@ export class AddPiecesComponent implements OnInit {
   }
 
   /**
-   * Commits the drafted pieces to the order and returns to its detail.
+   * Commits the drafted pieces to the order through the API and returns to its detail
+   * once all of them are created.
    * @returns {void}
    */
   protected onConfirm(): void {
-    this.piecesService.commitToOrder();
-    this.navigateToOrder();
+    this.piecesService.commitToOrder().subscribe({
+      /**
+       * Returns to the order detail.
+       */
+      next: () => this.navigateToOrder(),
+      /**
+       * Tells the user why the pieces could not be added; the ones not created yet stay drafted.
+       * @param {unknown} error - The HTTP error.
+       * @returns {void}
+       */
+      error: (error: unknown) => void this.showError('Could not add the parts to the order.', error),
+    });
+  }
+
+  /**
+   * Shows an error toast, including the message returned by the API when there is one.
+   * @param {string} message - Fallback message describing what failed.
+   * @param {unknown} error - The HTTP error.
+   * @returns {Promise<void>} Resolves once the toast is presented.
+   */
+  private async showError(message: string, error: unknown): Promise<void> {
+    console.error(message, error);
+    const apiMessage = (error as { error?: { error?: string } } | null)?.error?.error;
+    const toast = await this.toastController.create({
+      message: apiMessage ? `${message} ${apiMessage}` : message,
+      duration: 4000,
+      color: 'danger',
+      position: 'top',
+    });
+    await toast.present();
   }
 
   /**

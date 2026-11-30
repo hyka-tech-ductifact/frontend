@@ -82,24 +82,17 @@ export class ClientProjectsComponent implements OnInit {
 
   /**
    * Handles the delete-project event emitted by a child component.
+   * `ClientProjectsService.deleteProject` removes the project from its state on success.
    * @param {string} projectId - Unique identifier of the project to delete.
    * @returns {void}
    */
   protected onDeleteProject(projectId: string): void {
     this.clientProjectsService.deleteProject(projectId).subscribe({
       /**
-       *
+       * Logs the failed deletion; the project list is left untouched.
+       * @param {unknown} error - The HTTP error.
        */
-      next: () => {
-        this.clientProjectsService.projects.update((projects) =>
-          projects.filter((project) => project.id !== projectId),
-        );
-      },
-      /**
-       *
-       * @param error
-       */
-      error: (error) => {
+      error: (error: unknown) => {
         console.error('Failed to delete project:', error);
       },
     });
