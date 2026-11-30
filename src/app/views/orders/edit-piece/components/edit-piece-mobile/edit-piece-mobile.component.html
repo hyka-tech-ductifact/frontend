@@ -1,0 +1,140 @@
+<ion-content class="edit-piece-mobile-content">
+  <div class="relative w-full bg-bg-light text-gray-800 min-h-full flex flex-col">
+    <!-- Header Section -->
+    <header
+      id="header"
+      class="gradient-header pt-12 pb-8 px-6 rounded-b-[30px] shadow-lg relative z-10 shrink-0"
+    >
+      <div class="flex items-center">
+        <button
+          type="button"
+          (click)="cancel.emit()"
+          class="text-white hover:bg-white/20 w-10 h-10 rounded-full flex items-center justify-center transition-colors"
+        >
+          <i class="fa-solid fa-arrow-left text-xl"></i>
+        </button>
+        <h1 class="flex-1 ml-4 text-white text-2xl font-bold leading-tight">
+          {{ 'ORDERS.EDIT_PIECE.TITLE' | translate }}
+        </h1>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" class="flex-1 px-5 pt-6 pb-56">
+      <!-- Image Container -->
+      <div
+        class="w-full aspect-square bg-sky-50 rounded-2xl border border-sky-100 mb-5 overflow-hidden flex items-center justify-center"
+      >
+        <img
+          [src]="imageUrl()"
+          [alt]="'ORDERS.EDIT_PIECE.IMAGE_ALT' | translate"
+          class="w-full h-full object-contain p-2"
+        />
+      </div>
+
+      <!-- Piece Info -->
+      <div class="bg-sky-50 rounded-2xl p-4 mb-6 border border-sky-100">
+        <h4 class="font-bold text-gray-900 text-sm mb-1">{{ piece().name }}</h4>
+        <p class="text-slate-600 text-xs">{{ piece().description }}</p>
+      </div>
+
+      <!-- Quantity -->
+      <div class="mb-6">
+        <label class="block text-sm font-bold text-gray-700 mb-2">
+          {{ 'ORDERS.EDIT_PIECE.QUANTITY' | translate }}
+        </label>
+        <div class="relative">
+          <input
+            type="number"
+            min="1"
+            [value]="quantity()"
+            (change)="onQuantityChange($event)"
+            class="w-full bg-sky-50 rounded-xl py-3 px-4 text-center font-bold text-sky-700 text-lg focus:outline-none focus:ring-2 focus:ring-sky-200 border border-sky-100 shadow-sm"
+          />
+          <div
+            class="absolute right-4 top-1/2 -translate-y-1/2 flex flex-col text-gray-400 text-[10px]"
+          >
+            <i
+              class="fa-solid fa-caret-up hover:text-gray-600 cursor-pointer"
+              (click)="adjustQuantity(1)"
+            ></i>
+            <i
+              class="fa-solid fa-caret-down hover:text-gray-600 cursor-pointer"
+              (click)="adjustQuantity(-1)"
+            ></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dimensions Inputs -->
+      <div class="mb-6 space-y-3">
+        <label class="block text-sm font-bold text-gray-700 mb-1">
+          {{ 'ORDERS.EDIT_PIECE.DIMENSIONS' | translate }}
+        </label>
+
+        @for (field of fields(); track field.key) {
+          <!-- Input Row -->
+          <div
+            class="flex items-center gap-3 bg-white rounded-xl border border-sky-100 p-1 pr-2 shadow-sm"
+          >
+            <div
+              class="w-10 h-10 rounded-lg bg-sky-50 flex items-center justify-center text-sky-700 font-bold text-sm"
+            >
+              {{ field.key }}
+            </div>
+            <div class="text-gray-400 font-bold">=</div>
+            <input
+              type="text"
+              inputmode="decimal"
+              [value]="field.text"
+              (input)="onDimensionInput(field.key, $event)"
+              class="flex-1 bg-sky-50 rounded-lg py-2 px-3 text-center font-bold text-gray-900 focus:outline-none focus:ring-1 focus:ring-sky-200 border-0"
+            />
+            <div class="w-8 text-center text-slate-600 text-sm font-medium">m</div>
+          </div>
+        }
+      </div>
+
+      <!-- Summary Box -->
+      <div class="bg-sky-50 rounded-2xl p-4 border border-sky-100">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-slate-600 text-sm">
+            {{ 'ORDERS.EDIT_PIECE.AREA_PER_UNIT' | translate }}
+          </span>
+          <span class="font-bold text-sky-700">{{ unitArea() | number: '1.2-2' }} m²</span>
+        </div>
+        <div class="flex justify-between items-center pt-2 border-t border-sky-200">
+          <span class="text-slate-700 text-sm font-medium">
+            {{ 'ORDERS.EDIT_PIECE.TOTAL_UNITS' | translate: { count: quantity() } }}
+          </span>
+          <span class="font-bold text-xl text-sky-700">{{ totalArea() | number: '1.2-2' }} m²</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Footer Actions -->
+  <div
+    id="footer-actions"
+    class="fixed bottom-0 left-0 right-0 bg-white shadow-[0_-4px_20px_rgba(0,0,0,0.05)] rounded-t-[30px] p-6 z-50"
+  >
+    <div class="flex flex-col gap-3 max-w-[375px] mx-auto">
+      <button
+        type="button"
+        (click)="onSave()"
+        class="w-full bg-gradient-to-r from-sky-500 to-sky-600 text-white font-bold py-3.5 rounded-xl shadow-lg hover:opacity-90 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+      >
+        <i class="fa-regular fa-floppy-disk"></i>
+        {{ 'ORDERS.EDIT_PIECE.SAVE' | translate }}
+      </button>
+      <button
+        type="button"
+        (click)="deletePiece.emit()"
+        class="w-full text-red-500 font-bold text-sm py-2 hover:bg-red-50 rounded-lg transition-colors flex items-center justify-center gap-2"
+      >
+        <i class="fa-regular fa-trash-can"></i>
+        {{ 'ORDERS.EDIT_PIECE.DELETE' | translate }}
+      </button>
+    </div>
+  </div>
+</ion-content>

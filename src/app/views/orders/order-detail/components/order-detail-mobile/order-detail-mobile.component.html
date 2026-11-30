@@ -121,6 +121,7 @@
 
               <button
                 type="button"
+                (click)="onEditPiece(view.piece.id)"
                 class="w-full py-2.5 rounded-xl bg-sky-50 text-[#0077b6] font-semibold text-sm flex items-center justify-center gap-2"
               >
                 <i class="fa-solid fa-pen"></i> {{ 'ORDERS.WEB.EDIT_PIECE' | translate }}

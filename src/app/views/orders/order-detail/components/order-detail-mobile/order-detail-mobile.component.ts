@@ -43,6 +43,9 @@ export class OrderDetailMobileComponent {
   /** Emitted when the user wants to add pieces to the order. */
   readonly addPiece = output<void>();
 
+  /** Emitted with the piece id when the user wants to edit a piece. */
+  readonly editPiece = output<string>();
+
   /** Emitted when the user marks the order as "ordered". */
   readonly markAsOrdered = output<void>();
 
@@ -90,6 +93,15 @@ export class OrderDetailMobileComponent {
    */
   protected onAddPiece(): void {
     this.addPiece.emit();
+  }
+
+  /**
+   * Forwards the edit-piece action to the smart parent.
+   * @param {string} pieceId - Unique identifier of the piece to edit.
+   * @returns {void}
+   */
+  protected onEditPiece(pieceId: string): void {
+    this.editPiece.emit(pieceId);
   }
 
   /**

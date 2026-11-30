@@ -6,7 +6,9 @@ import { OrderService } from './order.service';
 import {
   OrderPiecesService,
   calculateCustomPartArea,
+  formatPieceDimensions,
   nextDimensionKey,
+  parsePieceDimensions,
 } from './order-pieces.service';
 
 describe('OrderPiecesService', () => {
@@ -136,6 +138,69 @@ describe('OrderPiecesService', () => {
 
       service.startDraft('order-002');
       expect(service.addedPieces()).toEqual([]);
+    });
+  });
+
+  describe('editing existing pieces', () => {
+    it('round-trips the dimensions summary of a piece', () => {
+      const rows = parsePieceDimensions('a: 0.4m, b: 0.3m, L: 2m');
+
+      expect(rows).toEqual([
+        { key: 'a', value: 0.4 },
+        { key: 'b', value: 0.3 },
+        { key: 'L', value: 2 },
+      ]);
+      expect(formatPieceDimensions(rows)).toBe('a: 0.4m, b: 0.3m, L: 2m');
+    });
+
+    it('keeps the stored unit area for unchanged dimensions and scales it when they change', () => {
+      const piece = {
+        id: 'piece-x',
+        orderId: 'order-001',
+        name: 'Codo 90° Rectangular',
+        description: '',
+        dimensions: 'a: 0.4m, b: 0.3m, R: 0.5m',
+        unitArea: 1.2,
+        quantity: 1,
+        status: 'pending' as const,
+      };
+
+      expect(service.calculatePieceUnitArea(piece, parsePieceDimensions(piece.dimensions))).toBe(
+        1.2,
+      );
+      expect(
+        service.calculatePieceUnitArea(piece, [
+          { key: 'a', value: 0.4 },
+          { key: 'b', value: 0.3 },
+          { key: 'R', value: 1 },
+        ]),
+      ).toBe(2.4);
+    });
+  });
+
+  describe('OrderService piece edits', () => {
+    it('updates and deletes a piece keeping the order totals in sync', async () => {
+      const orderService = TestBed.inject(OrderService);
+      const before = await firstValueFrom(orderService.getOrderById('order-001'));
+
+      orderService.updatePiece('piece-001', {
+        dimensions: 'a: 0.4m, b: 0.3m, L: 1m',
+        unitArea: 1.4,
+        quantity: 10,
+      });
+      const updated = await firstValueFrom(orderService.getOrderById('order-001'));
+      const pieces = await firstValueFrom(orderService.getOrderPieces('order-001'));
+      expect(pieces.find((piece) => piece.id === 'piece-001')).toMatchObject({
+        quantity: 10,
+        unitArea: 1.4,
+      });
+      expect(updated!.totalPieces).toBe(before!.totalPieces - 2);
+      expect(updated!.totalArea).toBeCloseTo(before!.totalArea + 1.4 * 10 - 2.8 * 12);
+
+      orderService.deletePiece('piece-001');
+      const remaining = await firstValueFrom(orderService.getOrderPieces('order-001'));
+      expect(remaining.some((piece) => piece.id === 'piece-001')).toBe(false);
+      expect(await firstValueFrom(orderService.getOrderById('order-001'))).toBeDefined();
     });
   });
 });

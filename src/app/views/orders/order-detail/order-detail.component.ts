@@ -101,6 +101,29 @@ export class OrderDetailComponent implements OnInit {
   }
 
   /**
+   * Opens the view to edit the dimensions and quantity of a piece.
+   * @param {string} pieceId - Unique identifier of the piece to edit.
+   * @returns {void}
+   */
+  protected onEditPiece(pieceId: string): void {
+    const clientId = this.clientId();
+    const projectId = this.projectId();
+    const orderId = this.orderId();
+    if (!clientId || !projectId || !orderId) return;
+    void this.router.navigate([
+      '/client',
+      clientId,
+      'projects',
+      projectId,
+      'order-details',
+      orderId,
+      'pieces',
+      pieceId,
+      'edit',
+    ]);
+  }
+
+  /**
    * Marks the displayed order as "ordered".
    * @returns {void}
    */

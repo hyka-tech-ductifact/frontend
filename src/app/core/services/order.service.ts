@@ -91,6 +91,18 @@ export interface Order {
   deliveryDate?: string;
 }
 
+/** Editable fields of a piece, collected by the "edit piece" form. */
+export interface PieceChanges {
+  /** Human-readable dimensions summary (e.g. "a: 0.4m, b: 0.3m, L: 2m"). */
+  dimensions: string;
+
+  /** Material area in square meters required by a single unit. */
+  unitArea: number;
+
+  /** Number of units ordered for the piece. */
+  quantity: number;
+}
+
 /** Data collected by the "new order" form. */
 export interface NewOrderPayload {
   /** Title entered in the order form. */
@@ -472,15 +484,59 @@ export class OrderService {
   }
 
   /**
-   * Removes a single piece from its order.
+   * Removes a single piece from its order and updates the order totals.
    * @param {string} pieceId - Unique identifier of the piece to delete.
    * @returns {void}
    */
   deletePiece(pieceId: string): void {
-    const orderId = this.pieces().find((piece) => piece.id === pieceId)?.orderId;
-    if (orderId) {
-      this.orders.update((orders) => orders.filter((order) => order.id !== orderId));
-    }
+    const piece = this.pieces().find((candidate) => candidate.id === pieceId);
+    if (!piece) return;
+
+    this.pieces.update((current) => current.filter((candidate) => candidate.id !== pieceId));
+    this.adjustOrderTotals(piece.orderId, -piece.quantity, -piece.unitArea * piece.quantity);
+  }
+
+  /**
+   * Updates the dimensions, area and quantity of a piece and refreshes the order totals.
+   * @param {string} pieceId - Unique identifier of the piece to update.
+   * @param {PieceChanges} changes - New dimensions, unit area and quantity.
+   * @returns {void}
+   */
+  updatePiece(pieceId: string, changes: PieceChanges): void {
+    const piece = this.pieces().find((candidate) => candidate.id === pieceId);
+    if (!piece) return;
+
+    this.pieces.update((current) =>
+      current.map((candidate) =>
+        candidate.id === pieceId ? { ...candidate, ...changes } : candidate,
+      ),
+    );
+    this.adjustOrderTotals(
+      piece.orderId,
+      changes.quantity - piece.quantity,
+      changes.unitArea * changes.quantity - piece.unitArea * piece.quantity,
+    );
+  }
+
+  /**
+   * Applies deltas to the piece count and area totals of an order.
+   * @param {string} orderId - Unique identifier of the order to adjust.
+   * @param {number} piecesDelta - Change in the number of pieces.
+   * @param {number} areaDelta - Change in the material area, in m².
+   * @returns {void}
+   */
+  private adjustOrderTotals(orderId: string, piecesDelta: number, areaDelta: number): void {
+    this.orders.update((current) =>
+      current.map((order) =>
+        order.id === orderId
+          ? {
+              ...order,
+              totalPieces: Math.max(0, order.totalPieces + piecesDelta),
+              totalArea: Math.max(0, order.totalArea + areaDelta),
+            }
+          : order,
+      ),
+    );
   }
 
   /**

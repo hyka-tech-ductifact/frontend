@@ -17,6 +17,15 @@ export const clientRoutes: Routes = [
       () => import('./new-client/new-client.component').then((m) => m.NewClientComponent),
   },
   {
+    path: ':clientId/projects/:projectId/order-details/:orderId/pieces/:pieceId/edit',
+    loadComponent:
+      /**
+       * Lazily loads EditPieceComponent to edit the dimensions and quantity of a piece.
+       * @returns {Promise<unknown>} Promise resolving to the EditPieceComponent class.
+       */
+      () => import('../orders/edit-piece/edit-piece.component').then((m) => m.EditPieceComponent),
+  },
+  {
     path: ':clientId/projects/:projectId/order-details/:orderId/new-part',
     loadComponent:
       /**

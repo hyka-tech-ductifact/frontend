@@ -366,6 +366,16 @@
       "TOTAL_MATERIAL": "Total Material",
       "CREATE": "Crear Pieza",
       "CANCEL": "Cancelar"
+    },
+    "EDIT_PIECE": {
+      "TITLE": "Editar Pieza",
+      "IMAGE_ALT": "Diagrama de pieza de conducto",
+      "QUANTITY": "Cantidad de Unidades",
+      "DIMENSIONS": "Dimensiones (edita los valores)",
+      "AREA_PER_UNIT": "M² por unidad:",
+      "TOTAL_UNITS": "Total ({{count}} uds):",
+      "SAVE": "Guardar Cambios",
+      "DELETE": "Eliminar Pieza"
     }
   },
   "SETTINGS": {

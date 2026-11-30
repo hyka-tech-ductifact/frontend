@@ -89,6 +89,28 @@ export function calculateCustomPartArea(dimensions: CustomDimension[]): number {
 }
 
 /**
+ * Parses the dimensions summary of a piece (e.g. `a: 0.4m, b: 0.3m`) into rows.
+ * @param {string} summary - Dimensions summary stored in the piece.
+ * @returns {CustomDimension[]} One row per dimension, with values in meters.
+ */
+export function parsePieceDimensions(summary: string): CustomDimension[] {
+  return summary
+    .split(',')
+    .map((part) => part.split(':').map((text) => text.trim()))
+    .filter(([key]) => key)
+    .map(([key, value]) => ({ key, value: parseFloat(value ?? '') || 0 }));
+}
+
+/**
+ * Builds the dimensions summary of a piece (e.g. `a: 0.4m, b: 0.3m`) from rows.
+ * @param {CustomDimension[]} dimensions - Rows with values in meters.
+ * @returns {string} Dimensions summary to store in the piece.
+ */
+export function formatPieceDimensions(dimensions: CustomDimension[]): string {
+  return dimensions.map(({ key, value }) => `${key}: ${value}m`).join(', ');
+}
+
+/**
  * Picks the next dimension key that is not used yet.
  * @param {string[]} usedKeys - Keys already present in the part.
  * @returns {string | undefined} The next free key, or `undefined` when none is left.
@@ -496,6 +518,40 @@ export class OrderPiecesService {
   commitToOrder(): void {
     this.orderService.addPieces(this.addedPieces());
     this.reset();
+  }
+
+  /**
+   * Finds the catalog image of the part a piece was created from, matching by name.
+   * @param {string} pieceName - Name of the piece.
+   * @returns {string | null} Image of the matching catalog part, or `null` when there is none.
+   */
+  findPartImage(pieceName: string): string | null {
+    return this.catalog().find((part) => part.name === pieceName)?.imageUrl ?? null;
+  }
+
+  /**
+   * Recalculates the unit area of an existing piece after its dimensions change.
+   * The result scales the piece's stored unit area by the ratio between the new and
+   * the original surface, so unchanged dimensions always give back the stored area.
+   * @param {OrderPiece} piece - Piece being edited.
+   * @param {CustomDimension[]} dimensions - Edited dimensions, in meters.
+   * @returns {number} Area, in m², of one unit.
+   */
+  calculatePieceUnitArea(piece: OrderPiece, dimensions: CustomDimension[]): number {
+    const part = this.catalog().find((candidate) => candidate.name === piece.name);
+    const surface = (rows: CustomDimension[]): number => {
+      const values = Object.fromEntries(rows.map(({ key, value }) => [key, value]));
+      return part && part.dimensions.every(({ key }) => key in values)
+        ? part.areaOf(values)
+        : rows.reduce((product, { value }) => product * value, rows.length > 0 ? 1 : 0);
+    };
+
+    const originalSurface = surface(parsePieceDimensions(piece.dimensions));
+    return roundArea(
+      originalSurface > 0
+        ? (piece.unitArea * surface(dimensions)) / originalSurface
+        : surface(dimensions),
+    );
   }
 
   /**

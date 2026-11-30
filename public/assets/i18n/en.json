@@ -366,6 +366,16 @@
       "TOTAL_MATERIAL": "Total Material",
       "CREATE": "Create Part",
       "CANCEL": "Cancel"
+    },
+    "EDIT_PIECE": {
+      "TITLE": "Edit Piece",
+      "IMAGE_ALT": "Duct piece diagram",
+      "QUANTITY": "Number of Units",
+      "DIMENSIONS": "Dimensions (edit the values)",
+      "AREA_PER_UNIT": "M² per unit:",
+      "TOTAL_UNITS": "Total ({{count}} units):",
+      "SAVE": "Save Changes",
+      "DELETE": "Delete Piece"
     }
   },
   "SETTINGS": {
