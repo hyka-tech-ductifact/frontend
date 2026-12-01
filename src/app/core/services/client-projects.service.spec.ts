@@ -64,7 +64,13 @@ describe('ClientProjectsService', () => {
 
   it('deletes a project with cascade and removes it from the list', async () => {
     service.projects.set([
-      { id: 'project-id', clientId: 'client-id', name: 'Tower', status: 'not_started', totalSquareMeters: 0 },
+      {
+        id: 'project-id',
+        clientId: 'client-id',
+        name: 'Tower',
+        status: 'not_started',
+        totalSquareMeters: 0,
+      },
     ]);
 
     const result = firstValueFrom(service.deleteProject('project-id'), { defaultValue: undefined });

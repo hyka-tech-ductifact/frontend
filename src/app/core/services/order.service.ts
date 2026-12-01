@@ -396,26 +396,24 @@ export class OrderService {
    * @returns {Observable<Order>} Stream emitting the updated order.
    */
   updateOrder(orderId: string, changes: UpdateOrderPayload): Observable<Order> {
-    return this.http
-      .put<OrderApiResponse>(`${environment.apiUrl}/orders/${orderId}`, changes)
-      .pipe(
-        map((response) =>
-          mapOrderResponse(
-            response,
-            this.orders().find((order) => order.id === orderId),
-          ),
+    return this.http.put<OrderApiResponse>(`${environment.apiUrl}/orders/${orderId}`, changes).pipe(
+      map((response) =>
+        mapOrderResponse(
+          response,
+          this.orders().find((order) => order.id === orderId),
         ),
-        tap((updated) => {
-          this.orders.update((current) =>
-            current.map((order) => (order.id === orderId ? updated : order)),
-          );
-          this.pieces.update((current) =>
-            current.map((piece) =>
-              piece.orderId === orderId ? { ...piece, status: updated.status } : piece,
-            ),
-          );
-        }),
-      );
+      ),
+      tap((updated) => {
+        this.orders.update((current) =>
+          current.map((order) => (order.id === orderId ? updated : order)),
+        );
+        this.pieces.update((current) =>
+          current.map((piece) =>
+            piece.orderId === orderId ? { ...piece, status: updated.status } : piece,
+          ),
+        );
+      }),
+    );
   }
 
   /**
@@ -535,7 +533,10 @@ export class OrderService {
     };
 
     return this.http
-      .put<PieceApiResponse>(`${environment.apiUrl}/orders/${piece.orderId}/pieces/${pieceId}`, body)
+      .put<PieceApiResponse>(
+        `${environment.apiUrl}/orders/${piece.orderId}/pieces/${pieceId}`,
+        body,
+      )
       .pipe(
         map((response) => ({
           ...mapPieceResponse(response, piece.status, piece),

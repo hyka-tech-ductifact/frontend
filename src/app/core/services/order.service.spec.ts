@@ -98,10 +98,9 @@ describe('OrderService', () => {
       service.createOrder({ code: 'Order title', description: 'Description' }, 'project-id'),
     );
     const rejection = expect(result).rejects.toMatchObject({ status: 400 });
-    http.expectOne(ordersUrl).flush(
-      { error: 'invalid order' },
-      { status: 400, statusText: 'Bad Request' },
-    );
+    http
+      .expectOne(ordersUrl)
+      .flush({ error: 'invalid order' }, { status: 400, statusText: 'Bad Request' });
 
     await rejection;
     expect(await firstValueFrom(service.getOrdersByProjectId('project-id'))).toEqual([]);
@@ -165,7 +164,11 @@ describe('OrderService', () => {
     await loadOrderWithPiece();
 
     const result = firstValueFrom(
-      service.updatePiece('piece-id', { dimensions: 'a: 0.4m, L: 1m', unitArea: 1.4, quantity: 10 }),
+      service.updatePiece('piece-id', {
+        dimensions: 'a: 0.4m, L: 1m',
+        unitArea: 1.4,
+        quantity: 10,
+      }),
     );
     const request = http.expectOne(`${environment.apiUrl}/orders/order-id/pieces/piece-id`);
     expect(request.request.method).toBe('PUT');
@@ -179,7 +182,11 @@ describe('OrderService', () => {
       quantity: 10,
     });
 
-    expect(await result).toMatchObject({ quantity: 10, unitArea: 1.4, dimensions: 'a: 0.4m, L: 1m' });
+    expect(await result).toMatchObject({
+      quantity: 10,
+      unitArea: 1.4,
+      dimensions: 'a: 0.4m, L: 1m',
+    });
     expect(await firstValueFrom(service.getOrderById('order-id'))).toMatchObject({
       totalPieces: 10,
     });

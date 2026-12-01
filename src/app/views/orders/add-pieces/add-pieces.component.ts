@@ -109,7 +109,8 @@ export class AddPiecesComponent implements OnInit {
        * @param {unknown} error - The HTTP error.
        * @returns {void}
        */
-      error: (error: unknown) => void this.showError('Could not add the parts to the order.', error),
+      error: (error: unknown) =>
+        void this.showError('Could not add the parts to the order.', error),
     });
   }
 
