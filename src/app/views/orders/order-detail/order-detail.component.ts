@@ -55,13 +55,22 @@ export class OrderDetailComponent implements OnInit {
   /** Pieces that belong to the displayed order. */
   protected readonly pieces = signal<OrderPiece[]>([]);
 
-  /** Computes the unit area of a piece from its edited dimensions. */
+  /**
+   * Computes the unit area of a piece from its edited dimensions.
+   * @param {OrderPiece} piece - Piece being edited.
+   * @param {CustomDimension[]} dimensions - Edited dimensions.
+   * @returns {number} The unit area in square meters.
+   */
   protected readonly calculateUnitArea = (
     piece: OrderPiece,
     dimensions: CustomDimension[],
   ): number => this.piecesService.calculatePieceUnitArea(piece, dimensions);
 
-  /** Resolves the image shown for a piece in the edit popup. */
+  /**
+   * Resolves the image shown for a piece in the edit popup.
+   * @param {OrderPiece} piece - Piece whose image is displayed.
+   * @returns {string} The image URL.
+   */
   protected readonly pieceImage = (piece: OrderPiece): string =>
     this.piecesService.getPieceImage(piece);
 
@@ -97,6 +106,7 @@ export class OrderDetailComponent implements OnInit {
         /**
          * Logs the failed load; the view keeps what is already in memory.
          * @param {unknown} error - The HTTP error.
+         * @returns {void}
          */
         error: (error: unknown) => console.error('Failed to load order detail:', error),
       });
@@ -168,6 +178,7 @@ export class OrderDetailComponent implements OnInit {
       /**
        * Logs the failed update; the order keeps its current status.
        * @param {unknown} error - The HTTP error.
+       * @returns {void}
        */
       error: (error: unknown) => console.error('Failed to update order status:', error),
     });
@@ -183,11 +194,13 @@ export class OrderDetailComponent implements OnInit {
     this.orderService.deleteOrder(order.id).subscribe({
       /**
        * Returns to the project's orders list.
+       * @returns {void}
        */
       next: () => this.goBack(),
       /**
        * Logs the failed deletion; the view stays on the order.
        * @param {unknown} error - The HTTP error.
+       * @returns {void}
        */
       error: (error: unknown) => console.error('Failed to delete order:', error),
     });
@@ -203,6 +216,7 @@ export class OrderDetailComponent implements OnInit {
       /**
        * Logs the failed update; the piece keeps its current values.
        * @param {unknown} error - The HTTP error.
+       * @returns {void}
        */
       error: (error: unknown) => console.error('Failed to update piece:', error),
     });
@@ -218,6 +232,7 @@ export class OrderDetailComponent implements OnInit {
       /**
        * Logs the failed deletion; the piece list is left untouched.
        * @param {unknown} error - The HTTP error.
+       * @returns {void}
        */
       error: (error: unknown) => console.error('Failed to delete piece:', error),
     });

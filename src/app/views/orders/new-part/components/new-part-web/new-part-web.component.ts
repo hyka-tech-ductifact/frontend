@@ -24,7 +24,7 @@ import type { PartMaterial } from '../../../../../core/services/order.service';
 })
 export class NewPartWebComponent {
   /** Emitted when the user leaves the form without creating the part. */
-  readonly cancel = output<void>();
+  readonly cancelled = output<void>();
 
   /** Emitted with the form data when the user creates the part. */
   readonly save = output<NewPartPayload>();
@@ -105,7 +105,11 @@ export class NewPartWebComponent {
     const file = input.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => this.photoUrl.set(reader.result as string);
+    /**
+     * Updates the preview after the photo has been read.
+     * @returns {void}
+     */
+    reader.onload = (): void => this.photoUrl.set(reader.result as string);
     reader.readAsDataURL(file);
     input.value = '';
   }

@@ -46,11 +46,13 @@ export class NewPartComponent {
     this.piecesService.addCustomPart(orderId, payload).subscribe({
       /**
        * Returns to the "Add pieces" view.
+       * @returns {void}
        */
       next: () => this.goBack(),
       /**
        * Logs the failed creation; the view stays on the form.
        * @param {unknown} error - The HTTP error.
+       * @returns {void}
        */
       error: (error: unknown) => console.error('Failed to create part:', error),
     });

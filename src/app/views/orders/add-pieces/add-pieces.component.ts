@@ -101,6 +101,7 @@ export class AddPiecesComponent implements OnInit {
     this.piecesService.commitToOrder().subscribe({
       /**
        * Returns to the order detail.
+       * @returns {void}
        */
       next: () => this.navigateToOrder(),
       /**

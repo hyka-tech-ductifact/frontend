@@ -9,7 +9,7 @@
       <div class="flex items-center text-white mb-2">
         <button
           type="button"
-          (click)="cancel.emit()"
+          (click)="cancelled.emit()"
           class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/20 transition-colors mr-2"
         >
           <i class="fa-solid fa-arrow-left text-xl"></i>
@@ -290,7 +290,7 @@
       </button>
       <button
         type="button"
-        (click)="cancel.emit()"
+        (click)="cancelled.emit()"
         class="cancel-btn w-full h-14 !rounded-2xl !border !border-sky-200 bg-white hover:bg-sky-50 text-sky-700 font-semibold text-base flex items-center justify-center transition-all active:scale-[0.98]"
       >
         {{ 'ORDERS.NEW_PART.CANCEL' | translate }}

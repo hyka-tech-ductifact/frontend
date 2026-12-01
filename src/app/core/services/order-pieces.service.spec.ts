@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { OrderService } from './order.service';
+import { OrderService, type OrderPiece } from './order.service';
 import {
   OrderPiecesService,
   calculateCustomPartArea,
@@ -26,6 +26,13 @@ describe('OrderPiecesService', () => {
 
   afterEach(() => http.verify());
 
+  /**
+   * Builds a piece definition for the catalog response.
+   * @param {string} id - Definition identifier.
+   * @param {string} name - Part name.
+   * @param {string[]} schema - Dimension keys.
+   * @returns {object} The API definition.
+   */
   const definition = (id: string, name: string, schema: string[]): object => ({
     id,
     name,
@@ -202,9 +209,9 @@ describe('OrderPiecesService', () => {
 
     /**
      * Creates the custom part and answers the piece definition request.
-     * @returns {Promise<import('./order.service').OrderPiece>} The drafted piece.
+     * @returns {Promise<OrderPiece>} The drafted piece.
      */
-    const addCustomPart = async () => {
+    const addCustomPart = async (): Promise<OrderPiece> => {
       const result = firstValueFrom(service.addCustomPart('order-001', payload));
       const request = http.expectOne(`${environment.apiUrl}/piece-definitions`);
       expect(request.request.method).toBe('POST');

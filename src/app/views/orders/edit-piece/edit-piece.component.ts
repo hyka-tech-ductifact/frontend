@@ -84,6 +84,7 @@ export class EditPieceComponent implements OnInit {
         /**
          * Logs the failed load; the view keeps what is already in memory.
          * @param {unknown} error - The HTTP error.
+         * @returns {void}
          */
         error: (error: unknown) => console.error('Failed to load pieces:', error),
       });
@@ -101,11 +102,13 @@ export class EditPieceComponent implements OnInit {
     this.orderService.updatePiece(pieceId, changes).subscribe({
       /**
        * Returns to the order detail.
+       * @returns {void}
        */
       next: () => this.goBack(),
       /**
        * Logs the failed update; the view stays on the piece.
        * @param {unknown} error - The HTTP error.
+       * @returns {void}
        */
       error: (error: unknown) => console.error('Failed to update piece:', error),
     });
@@ -122,11 +125,13 @@ export class EditPieceComponent implements OnInit {
     this.orderService.deletePiece(pieceId).subscribe({
       /**
        * Returns to the order detail.
+       * @returns {void}
        */
       next: () => this.goBack(),
       /**
        * Logs the failed deletion; the view stays on the piece.
        * @param {unknown} error - The HTTP error.
+       * @returns {void}
        */
       error: (error: unknown) => console.error('Failed to delete piece:', error),
     });

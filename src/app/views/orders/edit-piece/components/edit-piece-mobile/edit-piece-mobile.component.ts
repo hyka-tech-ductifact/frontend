@@ -44,7 +44,7 @@ export class EditPieceMobileComponent {
   readonly calculateUnitArea = input.required<(dimensions: CustomDimension[]) => number>();
 
   /** Emitted when the user leaves the view without saving. */
-  readonly cancel = output<void>();
+  readonly cancelled = output<void>();
 
   /** Emitted with the edited values when the user saves. */
   readonly save = output<PieceChanges>();

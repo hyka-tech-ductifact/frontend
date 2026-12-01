@@ -213,6 +213,11 @@ function mapPieceDefinition(definition: PieceDefinitionApiResponse): CatalogPart
     dimensions,
     isCustom: !definition.predefined,
     // TODO(api): the area formula of a definition is not exposed; flat-surface approximation used.
+    /**
+     * Estimates the surface area using the definition's dimensions.
+     * @param {Record<string, number>} values - Dimension values by key.
+     * @returns {number} Estimated area in square meters.
+     */
     areaOf: (values) =>
       calculateCustomPartArea(dimensions.map(({ key }) => ({ key, value: values[key] ?? 0 }))),
   };
@@ -486,6 +491,11 @@ export class OrderPiecesService {
    */
   calculatePieceUnitArea(piece: OrderPiece, dimensions: CustomDimension[]): number {
     const part = this.catalog().find((candidate) => candidate.name === piece.name);
+    /**
+     * Computes the surface for the given dimensions.
+     * @param {CustomDimension[]} rows - Dimension values.
+     * @returns {number} The calculated surface area.
+     */
     const surface = (rows: CustomDimension[]): number => {
       const values = Object.fromEntries(rows.map(({ key, value }) => [key, value]));
       return part && part.dimensions.every(({ key }) => key in values)
@@ -555,6 +565,11 @@ export class OrderPiecesService {
             })),
             isCustom: true,
             material: payload.material,
+            /**
+             * Estimates the custom part's surface area.
+             * @param {Record<string, number>} values - Dimension values by key.
+             * @returns {number} Estimated area in square meters.
+             */
             areaOf: (values) =>
               calculateCustomPartArea(
                 payload.dimensions.map(({ key }) => ({ key, value: values[key] })),

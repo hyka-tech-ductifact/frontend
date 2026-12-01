@@ -70,6 +70,7 @@ export class OrderComponent implements OnInit {
           /**
            * Logs the failed load; the list keeps what is already in memory.
            * @param {unknown} error - The HTTP error.
+           * @returns {void}
            */
           error: (error: unknown) => console.error('Failed to load orders:', error),
         });
@@ -112,7 +113,6 @@ export class OrderComponent implements OnInit {
   /**
    * Creates a new order within the current project.
    * @param {NewOrderPayload} payload - Data collected by the new order form.
-   * @param newOrderModalResult
    * @returns {void}
    */
   protected onCreateOrder(payload: NewOrderPayload): void {
@@ -122,6 +122,7 @@ export class OrderComponent implements OnInit {
       /**
        * Logs the failed creation; no order is added.
        * @param {unknown} error - The HTTP error.
+       * @returns {void}
        */
       error: (error: unknown) => console.error('Failed to create order:', error),
     });
@@ -137,6 +138,7 @@ export class OrderComponent implements OnInit {
       /**
        * Logs the failed update; the order keeps its current status.
        * @param {unknown} error - The HTTP error.
+       * @returns {void}
        */
       error: (error: unknown) => console.error('Failed to update order status:', error),
     });
@@ -153,6 +155,7 @@ export class OrderComponent implements OnInit {
       /**
        * Logs the failed deletion; the order list is left untouched.
        * @param {unknown} error - The HTTP error.
+       * @returns {void}
        */
       error: (error: unknown) => console.error('Failed to delete order:', error),
     });
