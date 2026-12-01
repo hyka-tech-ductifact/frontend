@@ -39,7 +39,7 @@
         <button
           type="button"
           (click)="newPart.emit()"
-          class="w-full bg-white text-primary font-bold py-4 px-6 rounded-2xl shadow-float flex items-center justify-center gap-3 transition-all active:scale-95 border border-sky-100 hover:bg-sky-50"
+          class="new-piece-btn w-full !py-4 !px-6 !rounded-2xl !border !border-sky-100 bg-white text-primary font-bold shadow-float flex items-center justify-center gap-3 transition-all active:scale-95 hover:bg-sky-50"
         >
           <i class="fa-solid fa-camera text-lg text-sky-600"></i>
           <span class="text-sky-700">{{ 'ORDERS.ADD_PIECES.NEW_PIECE_PHOTO' | translate }}</span>
@@ -163,7 +163,7 @@
       <button
         type="button"
         (click)="confirm.emit()"
-        class="w-full bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold py-4 rounded-2xl shadow-lg shadow-sky-200 transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+        class="confirm-btn w-full !py-4 !rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold shadow-lg shadow-sky-200 transition-all active:scale-[0.98] flex items-center justify-center gap-2"
       >
         <span>{{ 'ORDERS.ADD_PIECES.CONFIRM' | translate }}</span>
         <i class="fa-solid fa-check"></i>
@@ -326,7 +326,7 @@
         <div class="p-6 pt-2 bg-white pb-8">
           <button
             type="button"
-            class="w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-sky-200 transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+            class="add-to-order-btn w-full !py-4 !rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold shadow-lg shadow-sky-200 transition-all active:scale-[0.98] flex items-center justify-center gap-2"
             (click)="addToOrder.emit()"
           >
             <span>{{ 'ORDERS.ADD_PIECES.ADD_TO_ORDER' | translate }}</span>

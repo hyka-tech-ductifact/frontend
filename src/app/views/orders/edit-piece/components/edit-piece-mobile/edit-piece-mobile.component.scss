@@ -6,3 +6,38 @@
 .edit-piece-mobile-content {
   --background: #f0f9ff;
 }
+
+/* Unlayered rules: Ionic's normalize.css button reset beats Tailwind v4 layered utilities. */
+.save-btn,
+.delete-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.save-btn {
+  padding: 0.875rem 1.25rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-image: linear-gradient(to right, #0ea5e9, #0284c7);
+  border-radius: 0.75rem !important;
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -4px rgba(0, 0, 0, 0.1);
+}
+
+.delete-btn {
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 700;
+  color: #dc2626;
+  background-color: #fef2f2;
+  border-radius: 0.75rem !important;
+}

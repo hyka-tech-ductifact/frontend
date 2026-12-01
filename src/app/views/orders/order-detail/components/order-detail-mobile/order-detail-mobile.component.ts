@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { IonContent } from '@ionic/angular/standalone';
+import { IonContent, IonFooter, IonHeader, IonToolbar } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { Order, OrderPiece } from '../../../../../core/services/order.service';
 
@@ -25,7 +25,7 @@ interface PieceView {
  */
 @Component({
   selector: 'app-order-detail-mobile',
-  imports: [IonContent, TranslatePipe, DecimalPipe],
+  imports: [IonHeader, IonToolbar, IonContent, IonFooter, TranslatePipe, DecimalPipe],
   templateUrl: './order-detail-mobile.component.html',
   styleUrl: './order-detail-mobile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

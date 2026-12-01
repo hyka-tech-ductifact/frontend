@@ -86,7 +86,7 @@
         <button
           type="button"
           (click)="photoInput.click()"
-          class="w-full mt-4 h-12 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl text-sky-700 font-semibold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+          class="photo-btn w-full mt-4 h-12 !rounded-xl !border !border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
         >
           <i class="fa-solid fa-camera"></i>
           {{ 'ORDERS.NEW_PART.TAKE_PHOTO' | translate }}
@@ -174,7 +174,7 @@
             type="button"
             [disabled]="!canAddDimension()"
             (click)="addDimension()"
-            class="px-4 py-2 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition-all shadow-md shadow-sky-200/50 active:scale-95 disabled:opacity-50"
+            class="add-dimension-btn !px-4 !py-2 !rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white text-sm font-semibold flex items-center gap-2 transition-all shadow-md shadow-sky-200/50 active:scale-95 disabled:opacity-50"
           >
             <i class="fa-solid fa-plus text-xs"></i>
             {{ 'ORDERS.NEW_PART.ADD' | translate }}
@@ -283,7 +283,7 @@
       <button
         type="button"
         (click)="onSubmit()"
-        class="w-full h-14 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 active:from-accent active:to-brand-dark rounded-2xl text-white font-bold text-base flex items-center justify-center gap-3 shadow-float transition-all active:scale-[0.98]"
+        class="create-btn w-full h-14 !rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 active:from-accent active:to-brand-dark text-white font-bold text-base flex items-center justify-center gap-3 shadow-float transition-all active:scale-[0.98]"
       >
         <i class="fa-regular fa-floppy-disk text-lg"></i>
         {{ 'ORDERS.NEW_PART.CREATE' | translate }}
@@ -291,7 +291,7 @@
       <button
         type="button"
         (click)="cancel.emit()"
-        class="w-full h-14 bg-white border border-sky-200 hover:bg-sky-50 rounded-2xl text-sky-700 font-semibold text-base transition-all active:scale-[0.98]"
+        class="cancel-btn w-full h-14 !rounded-2xl !border !border-sky-200 bg-white hover:bg-sky-50 text-sky-700 font-semibold text-base flex items-center justify-center transition-all active:scale-[0.98]"
       >
         {{ 'ORDERS.NEW_PART.CANCEL' | translate }}
       </button>
