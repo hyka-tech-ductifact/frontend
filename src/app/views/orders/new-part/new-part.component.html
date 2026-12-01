@@ -1,0 +1,5 @@
+@if (deviceService.isMobile()) {
+  <app-new-part-mobile (cancelled)="goBack()" (save)="onSave($event)" />
+} @else {
+  <app-new-part-web (cancelled)="goBack()" (save)="onSave($event)" />
+}

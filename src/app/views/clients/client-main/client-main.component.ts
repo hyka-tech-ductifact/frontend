@@ -34,12 +34,20 @@ export class ClientMainComponent implements OnInit {
 
   /**
    * Handles the delete-client event emitted by a child component.
-   * Delegates removal to `ClientsService`.
+   * `ClientsService.deleteClient` removes the client from its state on success.
    * @param {string} id - The unique identifier of the client to delete.
    * @returns {void}
    */
   onDeleteClient(id: string): void {
-    this.clientsService.deleteClient(id);
+    this.clientsService.deleteClient(id).subscribe({
+      /**
+       * Logs the failed deletion; the client list is left untouched.
+       * @param {unknown} error - The HTTP error.
+       */
+      error: (error: unknown) => {
+        console.error('Failed to delete client:', error);
+      },
+    });
   }
 
   /**

@@ -10,9 +10,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { DeviceService } from '../../../core/services/device.service';
 import { ClientProjectsService } from '../../../core/services/client-projects.service';
-import { NewOrderPayload, Order, OrderService } from '../services/order.service';
+import { DeviceService } from '../../../core/services/device.service';
+import { NewOrderPayload, Order, OrderService } from '../../../core/services/order.service';
 import { OrderMobileComponent } from './components/order-mobile/order-mobile.component';
 import { OrderWebComponent } from './components/order-web/order-web.component';
 
@@ -62,6 +62,18 @@ export class OrderComponent implements OnInit {
         .getOrdersByProjectId(projectId)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe((orders) => this.orders.set(orders));
+
+      this.orderService
+        .loadOrdersByProjectId(projectId)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          /**
+           * Logs the failed load; the list keeps what is already in memory.
+           * @param {unknown} error - The HTTP error.
+           * @returns {void}
+           */
+          error: (error: unknown) => console.error('Failed to load orders:', error),
+        });
     }
 
     const clientId = this.clientId();
@@ -104,30 +116,48 @@ export class OrderComponent implements OnInit {
    * @returns {void}
    */
   protected onCreateOrder(payload: NewOrderPayload): void {
-    const projectId = this.projectId();
-    if (!projectId) return;
-    this.orderService.createOrder({
-      ...payload,
-      projectId,
-      clientName: this.orders()[0]?.clientName,
+    const currentProjectId = this.projectId()!;
+
+    this.orderService.createOrder(payload, currentProjectId).subscribe({
+      /**
+       * Logs the failed creation; no order is added.
+       * @param {unknown} error - The HTTP error.
+       * @returns {void}
+       */
+      error: (error: unknown) => console.error('Failed to create order:', error),
     });
   }
 
   /**
-   * Marks the given order as "ordered".
-   * @param {string} orderId - Unique identifier of the order to mark as ordered.
+   * Marks the given order as completed through `OrderService.updateOrderStatus`.
+   * @param {string} orderId - Unique identifier of the order to mark as completed.
    * @returns {void}
    */
   protected onMarkOrderAsOrdered(orderId: string): void {
-    this.orderService.updateOrderStatus(orderId, 'ordered');
+    this.orderService.updateOrderStatus(orderId, 'completed').subscribe({
+      /**
+       * Logs the failed update; the order keeps its current status.
+       * @param {unknown} error - The HTTP error.
+       * @returns {void}
+       */
+      error: (error: unknown) => console.error('Failed to update order status:', error),
+    });
   }
 
   /**
    * Deletes the given order from the current project.
+   * `OrderService.deleteOrder` removes the order from its state on success.
    * @param {string} orderId - Unique identifier of the order to delete.
    * @returns {void}
    */
   protected onDeleteOrder(orderId: string): void {
-    this.orderService.deleteOrder(orderId);
+    this.orderService.deleteOrder(orderId).subscribe({
+      /**
+       * Logs the failed deletion; the order list is left untouched.
+       * @param {unknown} error - The HTTP error.
+       * @returns {void}
+       */
+      error: (error: unknown) => console.error('Failed to delete order:', error),
+    });
   }
 }

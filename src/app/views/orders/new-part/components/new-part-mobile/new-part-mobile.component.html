@@ -1,0 +1,300 @@
+<ion-content class="new-part-mobile-content">
+  <div class="relative w-full bg-bg-light text-gray-800 antialiased min-h-full flex flex-col">
+    <!-- Header Section -->
+    <header
+      id="header"
+      class="relative w-full gradient-header pt-12 pb-8 px-6 rounded-b-[2rem] z-10 shrink-0 shadow-lg"
+    >
+      <!-- Navigation -->
+      <div class="flex items-center text-white mb-2">
+        <button
+          type="button"
+          (click)="cancelled.emit()"
+          class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/20 transition-colors mr-2"
+        >
+          <i class="fa-solid fa-arrow-left text-xl"></i>
+        </button>
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight">
+            {{ 'ORDERS.NEW_PART.TITLE' | translate }}
+          </h1>
+        </div>
+      </div>
+      <p class="text-white/95 text-sm ml-12 font-medium">
+        {{ 'ORDERS.NEW_PART.SUBTITLE_MOBILE' | translate }}
+      </p>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" class="flex-1 px-5 pt-6 pb-56 space-y-5">
+      <!-- Warning Message Section -->
+      <div
+        id="warning-message"
+        class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 shadow-sm"
+      >
+        <div class="text-amber-500 mt-0.5 text-lg">
+          <i class="fa-solid fa-circle-exclamation"></i>
+        </div>
+        <div>
+          <h3 class="text-amber-800 font-bold text-sm mb-1">
+            {{ 'ORDERS.NEW_PART.WARNING_TITLE_MOBILE' | translate }}
+          </h3>
+          <p class="text-amber-700 text-xs leading-relaxed">
+            {{ 'ORDERS.NEW_PART.WARNING_BODY_MOBILE' | translate }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Photo Preview Card -->
+      <section
+        id="photo-preview-section"
+        class="bg-white rounded-2xl p-6 shadow-soft border border-sky-100"
+      >
+        <h2 class="text-lg font-bold text-slate-800 mb-4">
+          {{ 'ORDERS.NEW_PART.PHOTO_TITLE' | translate }}
+        </h2>
+        <div
+          class="relative w-full aspect-square rounded-xl overflow-hidden bg-sky-50 border-2 border-dashed border-sky-200"
+        >
+          @if (photoUrl(); as url) {
+            <img
+              id="captured-photo"
+              [src]="url"
+              [alt]="'ORDERS.NEW_PART.PHOTO_ALT' | translate"
+              class="w-full h-full object-cover"
+            />
+          } @else {
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-sky-400">
+              <i class="fa-solid fa-camera text-4xl mb-3"></i>
+              <p class="text-sm font-medium text-sky-600">
+                {{ 'ORDERS.NEW_PART.PHOTO_CAPTURED' | translate }}
+              </p>
+              <p class="text-xs mt-1 text-sky-500">
+                {{ 'ORDERS.NEW_PART.PHOTO_FROM_CAMERA' | translate }}
+              </p>
+            </div>
+          }
+        </div>
+        <input
+          #photoInput
+          type="file"
+          accept="image/*"
+          capture="environment"
+          class="hidden"
+          (change)="onPhotoSelected($event)"
+        />
+        <button
+          type="button"
+          (click)="photoInput.click()"
+          class="photo-btn w-full mt-4 h-12 !rounded-xl !border !border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+        >
+          <i class="fa-solid fa-camera"></i>
+          {{ 'ORDERS.NEW_PART.TAKE_PHOTO' | translate }}
+        </button>
+      </section>
+
+      <!-- Basic Information Card -->
+      <section
+        id="basic-info-section"
+        class="bg-white rounded-2xl p-6 shadow-soft border border-sky-100"
+      >
+        <h2 class="text-lg font-bold text-slate-800 mb-5">
+          {{ 'ORDERS.NEW_PART.BASIC_INFO' | translate }}
+        </h2>
+        <div class="space-y-5">
+          <!-- Name Input -->
+          <div class="space-y-2">
+            <label class="text-sm font-semibold text-slate-700 ml-1">
+              {{ 'ORDERS.NEW_PART.NAME_LABEL' | translate }}
+            </label>
+            <input
+              type="text"
+              [placeholder]="'ORDERS.NEW_PART.NAME_PLACEHOLDER' | translate"
+              [value]="name()"
+              (input)="onNameInput($event)"
+              [class.ring-2]="nameInvalid()"
+              [class.ring-rose-300]="nameInvalid()"
+              class="w-full h-12 px-4 rounded-xl bg-sky-50 border border-sky-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-primary focus:ring-2 focus:ring-sky-100 transition-all"
+            />
+            @if (nameInvalid()) {
+              <p class="text-xs text-rose-500 ml-1">
+                {{ 'ORDERS.NEW_PART.NAME_REQUIRED' | translate }}
+              </p>
+            }
+          </div>
+          <!-- Description Input -->
+          <div class="space-y-2">
+            <label class="text-sm font-semibold text-slate-700 ml-1">
+              {{ 'ORDERS.NEW_PART.NOTES_LABEL' | translate }}
+            </label>
+            <textarea
+              [placeholder]="'ORDERS.NEW_PART.NOTES_PLACEHOLDER' | translate"
+              [value]="notes()"
+              (input)="onNotesInput($event)"
+              class="w-full h-24 px-4 py-3 rounded-xl bg-sky-50 border border-sky-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-primary focus:ring-2 focus:ring-sky-100 transition-all resize-none"
+            ></textarea>
+          </div>
+          <!-- Material Type Select -->
+          <div class="space-y-2">
+            <label class="text-sm font-semibold text-slate-700 ml-1">
+              {{ 'ORDERS.NEW_PART.MATERIAL_LABEL' | translate }}
+            </label>
+            <div class="relative">
+              <select
+                (change)="onMaterialChange($event)"
+                class="w-full h-12 px-4 rounded-xl bg-sky-50 border border-sky-200 text-slate-800 font-medium focus:outline-none focus:bg-white focus:border-primary focus:ring-2 focus:ring-sky-100 transition-all appearance-none cursor-pointer"
+              >
+                <option value="fiber" [selected]="material() === 'fiber'">
+                  {{ 'ORDERS.NEW_PART.MATERIAL_FIBER' | translate }}
+                </option>
+                <option value="sheet" [selected]="material() === 'sheet'">
+                  {{ 'ORDERS.NEW_PART.MATERIAL_SHEET' | translate }}
+                </option>
+              </select>
+              <div
+                class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-sky-500"
+              >
+                <i class="fa-solid fa-chevron-down text-xs"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dimensions Card -->
+      <section
+        id="dimensions-section"
+        class="bg-white rounded-2xl p-6 shadow-soft border border-sky-100"
+      >
+        <div class="flex items-center justify-between mb-5">
+          <h2 class="text-lg font-bold text-slate-800">
+            {{ 'ORDERS.NEW_PART.DIMENSIONS' | translate }}
+          </h2>
+          <button
+            type="button"
+            [disabled]="!canAddDimension()"
+            (click)="addDimension()"
+            class="add-dimension-btn !px-4 !py-2 !rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white text-sm font-semibold flex items-center gap-2 transition-all shadow-md shadow-sky-200/50 active:scale-95 disabled:opacity-50"
+          >
+            <i class="fa-solid fa-plus text-xs"></i>
+            {{ 'ORDERS.NEW_PART.ADD' | translate }}
+          </button>
+        </div>
+        <div class="space-y-3">
+          @for (dimension of dimensions(); track dimension.key) {
+            <!-- Dimension Row -->
+            <div
+              class="flex items-center justify-between p-2 border border-sky-100 rounded-xl bg-sky-50 hover:border-sky-200 transition-colors"
+            >
+              <div class="flex items-center gap-2 flex-1">
+                <div
+                  class="w-12 h-10 flex items-center justify-center bg-white border border-sky-200 rounded-lg font-semibold text-sky-700 text-sm shadow-sm"
+                >
+                  {{ dimension.key }}
+                </div>
+                <div class="flex flex-col flex-1 px-2">
+                  <span class="text-[10px] text-slate-400 font-medium">
+                    {{ 'ORDERS.NEW_PART.VALUE_IN_METERS' | translate }}
+                  </span>
+                  <div class="flex items-center gap-2">
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.1"
+                      [value]="dimension.value"
+                      (input)="onDimensionInput(dimension.key, $event)"
+                      class="w-full h-8 bg-transparent border-none text-slate-800 font-medium focus:outline-none p-0 text-base"
+                    />
+                    <span class="text-slate-400 text-sm">m</span>
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                (click)="removeDimension(dimension.key)"
+                class="w-10 h-10 flex items-center justify-center text-rose-500 hover:bg-rose-50 rounded-lg transition-colors ml-1"
+              >
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </div>
+          }
+
+          <!-- Quantity Section -->
+          <div class="pt-4 pb-2">
+            <h3 class="text-sm font-bold text-slate-700 mb-2">
+              {{ 'ORDERS.NEW_PART.QUANTITY_UNITS' | translate }}
+            </h3>
+            <div class="flex items-center bg-sky-50 border border-sky-200 rounded-xl px-4 h-12">
+              <button
+                type="button"
+                (click)="adjustQuantity(-1)"
+                class="w-8 h-8 flex items-center justify-center text-sky-600 hover:bg-sky-100 rounded-lg transition-colors"
+              >
+                <i class="fa-solid fa-minus text-xs"></i>
+              </button>
+              <input
+                type="number"
+                min="1"
+                [value]="quantity()"
+                (change)="onQuantityChange($event)"
+                class="flex-1 bg-transparent border-none text-center font-bold text-slate-800 focus:outline-none text-lg"
+              />
+              <button
+                type="button"
+                (click)="adjustQuantity(1)"
+                class="w-8 h-8 flex items-center justify-center text-sky-600 hover:bg-sky-100 rounded-lg transition-colors"
+              >
+                <i class="fa-solid fa-plus text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Total Calculation Section -->
+          <div class="bg-sky-50/50 border border-sky-100 rounded-xl p-4 mt-4">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-slate-500 text-sm font-medium">
+                {{ 'ORDERS.NEW_PART.AREA_PER_UNIT' | translate }}
+              </span>
+              <span class="text-sky-600 font-bold text-lg">
+                {{ unitArea() | number: '1.2-2' }} m²
+              </span>
+            </div>
+            <div class="h-px bg-sky-200 w-full my-2"></div>
+            <div class="flex justify-between items-center">
+              <span class="text-slate-700 font-bold">
+                {{ 'ORDERS.NEW_PART.TOTAL_UNITS' | translate: { count: quantity() } }}
+              </span>
+              <span class="text-primary font-bold text-2xl">
+                {{ totalArea() | number: '1.2-2' }} m²
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Sticky Footer Actions -->
+  <footer
+    id="footer-actions"
+    class="fixed bottom-0 left-0 w-full bg-white border-t border-sky-100 p-6 pb-8 rounded-t-3xl z-20 shadow-[0_-4px_20px_rgba(14,165,233,0.08)]"
+  >
+    <div class="space-y-3">
+      <button
+        type="button"
+        (click)="onSubmit()"
+        class="create-btn w-full h-14 !rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 active:from-accent active:to-brand-dark text-white font-bold text-base flex items-center justify-center gap-3 shadow-float transition-all active:scale-[0.98]"
+      >
+        <i class="fa-regular fa-floppy-disk text-lg"></i>
+        {{ 'ORDERS.NEW_PART.CREATE' | translate }}
+      </button>
+      <button
+        type="button"
+        (click)="cancelled.emit()"
+        class="cancel-btn w-full h-14 !rounded-2xl !border !border-sky-200 bg-white hover:bg-sky-50 text-sky-700 font-semibold text-base flex items-center justify-center transition-all active:scale-[0.98]"
+      >
+        {{ 'ORDERS.NEW_PART.CANCEL' | translate }}
+      </button>
+    </div>
+  </footer>
+</ion-content>

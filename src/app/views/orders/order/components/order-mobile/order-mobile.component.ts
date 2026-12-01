@@ -8,9 +8,9 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { IonContent, ModalController } from '@ionic/angular/standalone';
+import { IonContent, IonHeader, IonToolbar, ModalController } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
-import type { NewOrderPayload, Order } from '../../../services/order.service';
+import type { NewOrderPayload, Order } from '../../../../../core/services/order.service';
 import {
   NewOrderModalComponent,
   type NewOrderModalResult,
@@ -24,7 +24,7 @@ import {
  */
 @Component({
   selector: 'app-order-mobile',
-  imports: [IonContent, TranslatePipe, CurrencyPipe, DatePipe, DecimalPipe],
+  imports: [IonHeader, IonToolbar, IonContent, TranslatePipe, CurrencyPipe, DatePipe, DecimalPipe],
   templateUrl: './order-mobile.component.html',
   styleUrl: './order-mobile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,7 +69,7 @@ export class OrderMobileComponent {
 
   /** Orders already marked as "ordered". */
   readonly orderedOrders = computed(() =>
-    this.orders().filter((order) => order.status === 'ordered'),
+    this.orders().filter((order) => order.status === 'completed'),
   );
 
   /** Number of orders still pending. */
@@ -104,7 +104,7 @@ export class OrderMobileComponent {
 
     const { data, role } = await modal.onWillDismiss<NewOrderModalResult>();
     if (role !== 'confirm' || !data) return;
-    this.createOrder.emit({ ...data, priority: 'normal', category: 'conductos' });
+    this.createOrder.emit({ ...data, category: 'conductos' });
   }
 
   /**

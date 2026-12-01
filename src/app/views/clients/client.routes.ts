@@ -17,6 +17,33 @@ export const clientRoutes: Routes = [
       () => import('./new-client/new-client.component').then((m) => m.NewClientComponent),
   },
   {
+    path: ':clientId/projects/:projectId/order-details/:orderId/pieces/:pieceId/edit',
+    loadComponent:
+      /**
+       * Lazily loads EditPieceComponent to edit the dimensions and quantity of a piece.
+       * @returns {Promise<unknown>} Promise resolving to the EditPieceComponent class.
+       */
+      () => import('../orders/edit-piece/edit-piece.component').then((m) => m.EditPieceComponent),
+  },
+  {
+    path: ':clientId/projects/:projectId/order-details/:orderId/new-part',
+    loadComponent:
+      /**
+       * Lazily loads NewPartComponent to create a custom part for a specific order.
+       * @returns {Promise<unknown>} Promise resolving to the NewPartComponent class.
+       */
+      () => import('../orders/new-part/new-part.component').then((m) => m.NewPartComponent),
+  },
+  {
+    path: ':clientId/projects/:projectId/order-details/:orderId/add-pieces',
+    loadComponent:
+      /**
+       * Lazily loads AddPiecesComponent to add pieces to a specific order.
+       * @returns {Promise<unknown>} Promise resolving to the AddPiecesComponent class.
+       */
+      () => import('../orders/add-pieces/add-pieces.component').then((m) => m.AddPiecesComponent),
+  },
+  {
     path: ':clientId/projects/:projectId/order-details/:orderId',
     loadComponent:
       /**

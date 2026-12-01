@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import type { Client } from '../../../core/models/client.model';
+import { ClientProjectsService } from '../../../core/services/client-projects.service';
 import { DeviceService } from '../../../core/services/device.service';
 import { ClientProjectsMobileComponent } from './components/client-projects-mobile/client-projects-mobile.component';
 import { ClientProjectsWebComponent } from './components/client-projects-web/client-projects-web.component';
-import { ClientProjectsService } from '../../../core/services/client-projects.service';
 
 /**
  * Smart (container) component for the client projects page.
@@ -82,10 +82,19 @@ export class ClientProjectsComponent implements OnInit {
 
   /**
    * Handles the delete-project event emitted by a child component.
+   * `ClientProjectsService.deleteProject` removes the project from its state on success.
    * @param {string} projectId - Unique identifier of the project to delete.
    * @returns {void}
    */
   protected onDeleteProject(projectId: string): void {
-    this.clientProjectsService.deleteProject(projectId);
+    this.clientProjectsService.deleteProject(projectId).subscribe({
+      /**
+       * Logs the failed deletion; the project list is left untouched.
+       * @param {unknown} error - The HTTP error.
+       */
+      error: (error: unknown) => {
+        console.error('Failed to delete project:', error);
+      },
+    });
   }
 }

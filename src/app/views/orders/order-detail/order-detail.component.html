@@ -1,8 +1,25 @@
-<app-order-detail-web
-  [order]="order()"
-  [pieces]="pieces()"
-  (goBack)="goBack()"
-  (markAsOrdered)="onMarkAsOrdered()"
-  (deleteOrder)="onDeleteOrder()"
-  (deletePiece)="onDeletePiece($event)"
-/>
+@if (deviceService.isMobile()) {
+  <app-order-detail-mobile
+    [order]="order()"
+    [pieces]="pieces()"
+    (goBack)="goBack()"
+    (addPiece)="onAddPiece()"
+    (editPiece)="onEditPiece($event)"
+    (markAsOrdered)="onMarkAsOrdered()"
+    (deleteOrder)="onDeleteOrder()"
+    (deletePiece)="onDeletePiece($event)"
+  />
+} @else {
+  <app-order-detail-web
+    [order]="order()"
+    [pieces]="pieces()"
+    [calculateUnitArea]="calculateUnitArea"
+    [pieceImage]="pieceImage"
+    (savePiece)="onSavePiece($event)"
+    (goBack)="goBack()"
+    (addPiece)="onAddPiece()"
+    (markAsOrdered)="onMarkAsOrdered()"
+    (deleteOrder)="onDeleteOrder()"
+    (deletePiece)="onDeletePiece($event)"
+  />
+}

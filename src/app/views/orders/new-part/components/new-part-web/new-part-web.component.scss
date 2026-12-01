@@ -1,0 +1,75 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+/* Unlayered rules: Ionic's normalize.css button reset beats Tailwind v4 layered utilities. */
+.cancel-btn,
+.create-btn,
+.photo-btn,
+.add-dimension-btn {
+  display: flex;
+  align-items: center;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.cancel-btn {
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  color: #ffffff;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 0.75rem !important;
+}
+
+.create-btn {
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  color: #0369a1;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 700;
+  background-color: #ffffff;
+  border-radius: 0.75rem !important;
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -4px rgba(0, 0, 0, 0.1);
+}
+
+.photo-btn {
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 3.5rem;
+  color: #ffffff;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  background-image: linear-gradient(to right, #0ea5e9, #2563eb);
+  border-radius: 0.75rem !important;
+  box-shadow:
+    0 4px 6px -1px rgba(186, 230, 253, 0.5),
+    0 2px 4px -2px rgba(186, 230, 253, 0.5);
+}
+
+.add-dimension-btn {
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  color: #ffffff;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  background-image: linear-gradient(to right, #0ea5e9, #2563eb);
+  border-radius: 0.75rem !important;
+  box-shadow:
+    0 4px 6px -1px rgba(186, 230, 253, 0.5),
+    0 2px 4px -2px rgba(186, 230, 253, 0.5);
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}

@@ -9,30 +9,6 @@ import type {
   UpdateClientDto,
 } from '../models/client.model';
 
-/** Mock client used as a fallback so the UI renders during development when the API is unreachable. */
-const MOCK_CLIENTS: Client[] = [
-  {
-    id: '550e8400-e29b-41d4-a716-446655440000',
-    name: 'Hotel Mediterráneo',
-    phone: '+34 963 123 456',
-    email: 'contact@hotelmediterraneo.es',
-    description: 'Main construction partner',
-    user_id: '550e8400-e29b-41d4-a716-446655440000',
-  },
-];
-
-/**
- * Ensures the mock demo client is present in a resolved client list, appending
- * it when the API response doesn't already include it (e.g. a fresh/staging
- * database with no matching record) so the client-projects demo is reachable.
- * @param {Client[]} clients - Clients resolved from the API.
- * @returns {Client[]} Clients guaranteed to include the mock demo client.
- */
-function ensureMockClientPresent(clients: Client[]): Client[] {
-  const hasMockClient = clients.some((client) => client.id === MOCK_CLIENTS[0].id);
-  return hasMockClient ? clients : [...clients, ...MOCK_CLIENTS];
-}
-
 @Injectable({ providedIn: 'root' })
 export class ClientsService {
   private readonly http = inject(HttpClient);
@@ -62,13 +38,12 @@ export class ClientsService {
       })
       .pipe(
         tap((response) => {
-          const clientsWithMock = ensureMockClientPresent(response.data);
-          this.clients.set(clientsWithMock);
-          this.totalClients.set(clientsWithMock.length);
+          this.clients.set(response.data);
+          this.totalClients.set(response.total_items);
         }),
         catchError((error: unknown) => {
-          this.clients.set(MOCK_CLIENTS);
-          this.totalClients.set(MOCK_CLIENTS.length);
+          this.clients.set([]);
+          this.totalClients.set(0);
           this.error.set(this.extractErrorMessage(error));
           return EMPTY;
         }),
@@ -79,12 +54,28 @@ export class ClientsService {
   }
 
   /**
-   * Creates a client record through the API.
+   * Creates a client through `POST /clients` (`createClient`).
+   * Only the fields defined by `CreateClientRequest` are sent.
    * @param {CreateClientDto} payload - The client payload.
    * @returns {Observable<Client>} Stream of the created client response.
    */
   createClient(payload: CreateClientDto): Observable<Client> {
-    return this.http.post<Client>(`${environment.apiUrl}/clients`, payload);
+    const body: CreateClientDto = {
+      name: payload.name,
+      phone: payload.phone,
+      email: payload.email,
+      description: payload.description,
+      // TODO(api): `address` and `type` are not in CreateClientRequest; uncomment once confirmed.
+      // address: payload.address,
+      // type: payload.type,
+    };
+
+    return this.http.post<Client>(`${environment.apiUrl}/clients`, body).pipe(
+      tap((client) => {
+        this.clients.update((clients) => [...clients, client]);
+        this.totalClients.update((total) => total + 1);
+      }),
+    );
   }
 
   /**
@@ -106,11 +97,21 @@ export class ClientsService {
   }
 
   /**
-   * Placeholder for future client deletion flow.
-   * @param {string} id - The client identifier.
+   * Deletes a client through `DELETE /clients/{client_id}` (`deleteClient`) and removes it
+   * from the `clients` signal once the request succeeds. The caller must subscribe for the
+   * request to fire. Always sends `cascade=true` so clients with projects can be deleted.
+   * @param {string} id - The unique identifier of the client to delete.
+   * @returns {Observable<void>} An observable that completes upon successful deletion.
    */
-  deleteClient(id: string): void {
-    void id;
+  public deleteClient(id: string): Observable<void> {
+    const params = new HttpParams().set('cascade', 'true');
+
+    return this.http.delete<void>(`${environment.apiUrl}/clients/${id}`, { params }).pipe(
+      tap(() => {
+        this.clients.update((clients) => clients.filter((client) => client.id !== id));
+        this.totalClients.update((total) => Math.max(0, total - 1));
+      }),
+    );
   }
 
   /**

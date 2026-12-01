@@ -1,0 +1,87 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.add-pieces-mobile-content {
+  --background: #f0f9ff;
+}
+
+/* Unlayered rules: Ionic's normalize.css button reset beats Tailwind v4 layered utilities. */
+.new-piece-btn,
+.confirm-btn,
+.add-to-order-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  font-weight: 700;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.new-piece-btn {
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  color: #0ea5e9;
+  background-color: #ffffff;
+  border: 1px solid #e0f2fe;
+  border-radius: 1rem !important;
+}
+
+.confirm-btn,
+.add-to-order-btn {
+  gap: 0.5rem;
+  padding: 1rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  color: #ffffff;
+  background-image: linear-gradient(to right, #0ea5e9, #2563eb);
+  box-shadow:
+    0 10px 15px -3px rgba(186, 230, 253, 1),
+    0 4px 6px -4px rgba(186, 230, 253, 1);
+}
+
+.confirm-btn {
+  border-radius: 1rem !important;
+}
+
+.add-to-order-btn {
+  border-radius: 0.75rem !important;
+}
+
+.input-measure {
+  text-align: center;
+  font-weight: 600;
+  color: #0c4a6e;
+  background-color: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  width: 100%;
+  transition: all 0.2s;
+  &:focus {
+    outline: none;
+    border-color: #0ea5e9;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+  }
+}
+
+.card-selected {
+  border: 2px solid #0ea5e9;
+  background-color: #ffffff;
+}
+
+.sheet-enter {
+  animation: sheet-slide-up 300ms ease-out;
+}
+
+@keyframes sheet-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}

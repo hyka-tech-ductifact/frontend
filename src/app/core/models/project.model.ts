@@ -3,9 +3,8 @@ export type ProjectStatus = 'not_started' | 'in_progress' | 'completed';
 
 /**
  * A construction project owned by a client.
- * `status` and `totalSquareMeters` are frontend-only fields: the current
- * backend `Project` entity does not yet expose them, so they are populated
- * from mock data until that API contract is extended.
+ * `status` and `totalSquareMeters` are frontend-only fields: `ProjectResponse`
+ * does not expose them yet, so they are kept as local UI state only.
  */
 export interface Project {
   id: string;
@@ -15,12 +14,14 @@ export interface Project {
   address?: string;
   managerName?: string;
   phone?: string;
+  // TODO(api): `status` is pending in the API contract (not in ProjectResponse); local UI state only.
   status: ProjectStatus;
+  // TODO(api): `total_meters` is pending in the API contract (not in ProjectResponse); local UI state only.
   totalSquareMeters: number;
   createdAt?: string;
 }
 
-/** Payload accepted by the "create project" endpoint. */
+/** Payload accepted by `POST /clients/{client_id}/projects` (`CreateProjectRequest`). */
 export interface CreateProjectDto {
   name: string;
   address?: string;

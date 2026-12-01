@@ -1,0 +1,10 @@
+@if (piece(); as piece) {
+  <app-edit-piece-mobile
+    [piece]="piece"
+    [imageUrl]="imageUrl()"
+    [calculateUnitArea]="unitAreaCalculator()"
+    (cancelled)="goBack()"
+    (save)="onSave($event)"
+    (deletePiece)="onDelete()"
+  />
+}

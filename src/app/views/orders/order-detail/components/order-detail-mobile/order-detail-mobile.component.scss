@@ -1,0 +1,101 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+ion-header {
+  overflow: visible;
+  background: #f8fafc;
+}
+
+.order-detail-header-toolbar {
+  --background: transparent;
+  --border-width: 0;
+  --min-height: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  /* ion-toolbar adds the device safe-area as padding, which showed ion-header's light
+     background as a gap around the gradient; the safe area is handled inside the header. */
+  padding: 0;
+  overflow: visible;
+}
+
+.order-detail-header {
+  padding-top: max(3rem, calc(var(--ion-safe-area-top, 0px) + 1rem));
+}
+
+.order-detail-mobile-content {
+  --background: #f8fafc;
+}
+
+ion-footer {
+  background: transparent;
+}
+
+/* Unlayered rules: Ionic's global button reset beats Tailwind v4 layered utilities. */
+.add-piece-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #0088cc;
+  border-radius: 9999px !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.edit-piece-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: #0077b6;
+  background-color: #f0f9ff;
+  border-radius: 0.75rem !important;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.footer-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.875rem 1.25rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+  border-radius: 1rem !important;
+  appearance: none;
+  -webkit-appearance: none;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.footer-btn-primary {
+  color: #ffffff;
+  background-color: #0088cc;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.footer-btn-danger {
+  color: #dc2626;
+  background-color: #fef2f2;
+}
