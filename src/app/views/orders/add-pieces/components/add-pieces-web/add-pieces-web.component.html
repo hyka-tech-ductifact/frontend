@@ -1,6 +1,6 @@
 <div class="md:h-full md:flex md:flex-col md:overflow-hidden bg-bg-light">
   <header id="header" class="gradient-header px-8 py-6 shadow-lg flex-shrink-0">
-    <div class="max-w-7xl mx-auto">
+    <div class="w-full">
       <div class="flex items-center justify-between gap-6 mb-6">
         <div class="flex items-center gap-6">
           <button
@@ -17,14 +17,14 @@
         <div class="flex items-center gap-4">
           <button
             type="button"
-            class="px-6 py-3 bg-white text-primary font-semibold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-2"
+            class="export-btn !px-6 !py-3 !rounded-xl bg-white text-primary font-semibold shadow-md hover:shadow-lg transition-all flex items-center gap-2"
           >
             <i class="fa-solid fa-download"></i>
             <span>{{ 'ORDERS.ADD_PIECES.EXPORT' | translate }}</span>
           </button>
           <button
             type="button"
-            class="px-6 py-3 bg-white/20 hover:bg-white/30 text-white font-semibold rounded-xl transition-all flex items-center gap-2"
+            class="bell-btn !px-6 !py-3 !rounded-xl bg-white/20 hover:bg-white/30 text-white font-semibold transition-all flex items-center gap-2"
           >
             <i class="fa-solid fa-bell"></i>
           </button>
@@ -46,12 +46,12 @@
   </header>
 
   <main id="main-content" class="md:flex-1 md:min-h-0 md:overflow-y-auto p-8">
-    <div class="max-w-7xl mx-auto">
+    <div class="w-full">
       <div class="mb-8">
         <button
           type="button"
           (click)="newPart.emit()"
-          class="w-full max-w-md bg-white text-primary font-bold py-4 px-6 rounded-xl shadow-float flex items-center justify-center gap-3 transition-all hover:shadow-2xl hover:scale-[1.02] border border-sky-100"
+          class="new-part-btn w-full max-w-md !py-4 !px-6 !rounded-xl !border !border-sky-100 bg-white text-primary font-bold shadow-float flex items-center justify-center gap-3 transition-all hover:shadow-2xl hover:scale-[1.02]"
         >
           <i class="fa-solid fa-camera text-lg text-sky-600"></i>
           <span class="text-sky-700">{{ 'ORDERS.ADD_PIECES.NEW_PIECE_PHOTO' | translate }}</span>
@@ -76,7 +76,7 @@
             <button
               type="button"
               (click)="confirm.emit()"
-              class="bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold px-6 py-3 rounded-xl shadow-lg shadow-sky-200 transition-all hover:shadow-xl flex items-center gap-2"
+              class="confirm-btn !px-6 !py-3 !rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold shadow-lg shadow-sky-200 transition-all hover:shadow-xl flex items-center gap-2"
             >
               <span>{{ 'ORDERS.ADD_PIECES.CONFIRM' | translate }}</span>
               <i class="fa-solid fa-check"></i>
@@ -112,14 +112,14 @@
         <div class="flex items-center gap-3">
           <button
             type="button"
-            class="px-4 py-2 bg-white rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2"
+            class="filter-sort-btn !px-4 !py-2 !rounded-lg !border !border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2"
           >
             <i class="fa-solid fa-filter"></i>
             <span class="text-sm font-medium">{{ 'ORDERS.ADD_PIECES.FILTER' | translate }}</span>
           </button>
           <button
             type="button"
-            class="px-4 py-2 bg-white rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2"
+            class="filter-sort-btn !px-4 !py-2 !rounded-lg !border !border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2"
           >
             <i class="fa-solid fa-sort"></i>
             <span class="text-sm font-medium">{{ 'ORDERS.ADD_PIECES.SORT' | translate }}</span>
@@ -128,10 +128,7 @@
       </div>
 
       @if (parts().length > 0) {
-        <div
-          id="items-grid"
-          class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6"
-        >
+        <div id="items-grid" class="grid grid-cols-[repeat(auto-fill,14rem)] justify-start gap-6">
           @for (part of parts(); track part.id) {
             @if (selectedPart()?.id === part.id) {
               <!-- Selected State -->
@@ -391,7 +388,7 @@
 
               <button
                 type="button"
-                class="w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-sky-200 transition-all hover:shadow-xl hover:scale-[1.02] flex items-center justify-center gap-3"
+                class="add-to-order-btn w-full !py-4 !rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold shadow-lg shadow-sky-200 transition-all hover:shadow-xl hover:scale-[1.02] flex items-center justify-center gap-3"
                 (click)="addToOrder.emit()"
               >
                 <span class="text-lg">{{ 'ORDERS.ADD_PIECES.ADD_TO_ORDER' | translate }}</span>

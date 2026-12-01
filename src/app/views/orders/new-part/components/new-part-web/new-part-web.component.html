@@ -1,6 +1,6 @@
 <div class="md:h-full md:flex md:flex-col md:overflow-hidden bg-bg-light text-gray-800 antialiased">
   <header id="header" class="gradient-header py-6 px-8 shadow-lg md:shrink-0">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="w-full flex items-center justify-between">
       <div class="flex items-center gap-4">
         <button
           type="button"
@@ -22,14 +22,14 @@
         <button
           type="button"
           (click)="cancel.emit()"
-          class="px-6 py-3 bg-white/10 hover:bg-white/20 border border-white/30 rounded-xl text-white font-semibold text-sm transition-all"
+          class="cancel-btn !px-6 !py-3 !rounded-xl !border !border-white/30 bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition-all"
         >
           {{ 'ORDERS.NEW_PART.CANCEL' | translate }}
         </button>
         <button
           type="button"
           (click)="onSubmit()"
-          class="px-6 py-3 bg-white hover:bg-sky-50 rounded-xl text-sky-700 font-bold text-sm flex items-center gap-2 shadow-lg transition-all"
+          class="create-btn !px-6 !py-3 !rounded-xl bg-white hover:bg-sky-50 text-sky-700 font-bold text-sm flex items-center gap-2 shadow-lg transition-all"
         >
           <i class="fa-regular fa-floppy-disk"></i>
           {{ 'ORDERS.NEW_PART.CREATE' | translate }}
@@ -39,7 +39,7 @@
   </header>
 
   <main id="main-content" class="flex-1 py-8 px-8 md:min-h-0 md:overflow-y-auto">
-    <div class="max-w-7xl mx-auto">
+    <div class="w-full">
       <div
         id="warning-message"
         class="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-4 shadow-sm mb-8"
@@ -102,7 +102,7 @@
             <button
               type="button"
               (click)="photoInput.click()"
-              class="w-full mt-5 h-14 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 rounded-xl text-white font-semibold text-base flex items-center justify-center gap-2 transition-all shadow-md shadow-sky-200/50"
+              class="photo-btn w-full mt-5 h-14 !rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-semibold text-base flex items-center justify-center gap-2 transition-all shadow-md shadow-sky-200/50"
             >
               <i class="fa-solid fa-camera"></i>
               {{ 'ORDERS.NEW_PART.TAKE_PHOTO' | translate }}
@@ -189,7 +189,7 @@
                 type="button"
                 [disabled]="!canAddDimension()"
                 (click)="addDimension()"
-                class="px-5 py-2.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition-all shadow-md shadow-sky-200/50 disabled:opacity-50"
+                class="add-dimension-btn !px-5 !py-2.5 !rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white text-sm font-semibold flex items-center gap-2 transition-all shadow-md shadow-sky-200/50 disabled:opacity-50"
               >
                 <i class="fa-solid fa-plus text-xs"></i>
                 {{ 'ORDERS.NEW_PART.ADD_DIMENSION' | translate }}

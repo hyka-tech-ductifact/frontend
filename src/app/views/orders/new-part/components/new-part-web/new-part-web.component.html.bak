@@ -1,0 +1,319 @@
+<div class="md:h-full md:flex md:flex-col md:overflow-hidden bg-bg-light text-gray-800 antialiased">
+  <header id="header" class="gradient-header py-6 px-8 shadow-lg md:shrink-0">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <button
+          type="button"
+          (click)="cancel.emit()"
+          class="w-12 h-12 flex items-center justify-center rounded-xl hover:bg-white/20 transition-colors"
+        >
+          <i class="fa-solid fa-arrow-left text-white text-xl"></i>
+        </button>
+        <div>
+          <h1 class="text-3xl font-bold text-white tracking-tight">
+            {{ 'ORDERS.NEW_PART.TITLE' | translate }}
+          </h1>
+          <p class="text-white/90 text-sm font-medium mt-1">
+            {{ 'ORDERS.NEW_PART.SUBTITLE_WEB' | translate }}
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          (click)="cancel.emit()"
+          class="px-6 py-3 bg-white/10 hover:bg-white/20 border border-white/30 rounded-xl text-white font-semibold text-sm transition-all"
+        >
+          {{ 'ORDERS.NEW_PART.CANCEL' | translate }}
+        </button>
+        <button
+          type="button"
+          (click)="onSubmit()"
+          class="px-6 py-3 bg-white hover:bg-sky-50 rounded-xl text-sky-700 font-bold text-sm flex items-center gap-2 shadow-lg transition-all"
+        >
+          <i class="fa-regular fa-floppy-disk"></i>
+          {{ 'ORDERS.NEW_PART.CREATE' | translate }}
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="flex-1 py-8 px-8 md:min-h-0 md:overflow-y-auto">
+    <div class="max-w-7xl mx-auto">
+      <div
+        id="warning-message"
+        class="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-4 shadow-sm mb-8"
+      >
+        <div class="text-amber-500 text-2xl mt-0.5">
+          <i class="fa-solid fa-circle-exclamation"></i>
+        </div>
+        <div>
+          <h3 class="text-amber-800 font-bold text-base mb-1">
+            {{ 'ORDERS.NEW_PART.WARNING_TITLE_WEB' | translate }}
+          </h3>
+          <p class="text-amber-700 text-sm leading-relaxed">
+            {{ 'ORDERS.NEW_PART.WARNING_BODY_WEB' | translate }}
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-1 space-y-6">
+          <section
+            id="photo-preview-section"
+            class="bg-white rounded-2xl p-6 shadow-soft border border-sky-100"
+          >
+            <h2 class="text-xl font-bold text-slate-800 mb-5 flex items-center gap-2">
+              <i class="fa-solid fa-camera text-sky-600"></i>
+              {{ 'ORDERS.NEW_PART.PHOTO_TITLE' | translate }}
+            </h2>
+            <div
+              class="relative w-full aspect-square rounded-xl overflow-hidden bg-sky-50 border-2 border-dashed border-sky-200"
+            >
+              @if (photoUrl(); as url) {
+                <img
+                  id="captured-photo"
+                  [src]="url"
+                  [alt]="'ORDERS.NEW_PART.PHOTO_ALT' | translate"
+                  class="w-full h-full object-cover"
+                />
+              } @else {
+                <div
+                  class="absolute inset-0 flex flex-col items-center justify-center text-sky-400"
+                >
+                  <i class="fa-solid fa-camera text-5xl mb-4"></i>
+                  <p class="text-base font-medium text-sky-600">
+                    {{ 'ORDERS.NEW_PART.PHOTO_CAPTURED' | translate }}
+                  </p>
+                  <p class="text-sm mt-1 text-sky-500">
+                    {{ 'ORDERS.NEW_PART.PHOTO_FROM_CAMERA' | translate }}
+                  </p>
+                </div>
+              }
+            </div>
+            <input
+              #photoInput
+              type="file"
+              accept="image/*"
+              capture="environment"
+              class="hidden"
+              (change)="onPhotoSelected($event)"
+            />
+            <button
+              type="button"
+              (click)="photoInput.click()"
+              class="w-full mt-5 h-14 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 rounded-xl text-white font-semibold text-base flex items-center justify-center gap-2 transition-all shadow-md shadow-sky-200/50"
+            >
+              <i class="fa-solid fa-camera"></i>
+              {{ 'ORDERS.NEW_PART.TAKE_PHOTO' | translate }}
+            </button>
+          </section>
+
+          <section
+            id="basic-info-section"
+            class="bg-white rounded-2xl p-6 shadow-soft border border-sky-100"
+          >
+            <h2 class="text-xl font-bold text-slate-800 mb-5 flex items-center gap-2">
+              <i class="fa-solid fa-info-circle text-sky-600"></i>
+              {{ 'ORDERS.NEW_PART.BASIC_INFO' | translate }}
+            </h2>
+            <div class="space-y-5">
+              <div class="space-y-2">
+                <label class="text-sm font-semibold text-slate-700 ml-1">
+                  {{ 'ORDERS.NEW_PART.NAME_LABEL' | translate }}
+                </label>
+                <input
+                  type="text"
+                  [placeholder]="'ORDERS.NEW_PART.NAME_PLACEHOLDER' | translate"
+                  [value]="name()"
+                  (input)="onNameInput($event)"
+                  [class.ring-2]="nameInvalid()"
+                  [class.ring-rose-300]="nameInvalid()"
+                  class="w-full h-12 px-4 rounded-xl bg-sky-50 border border-sky-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-primary focus:ring-2 focus:ring-sky-100 transition-all"
+                />
+                @if (nameInvalid()) {
+                  <p class="text-xs text-rose-500 ml-1">
+                    {{ 'ORDERS.NEW_PART.NAME_REQUIRED' | translate }}
+                  </p>
+                }
+              </div>
+              <div class="space-y-2">
+                <label class="text-sm font-semibold text-slate-700 ml-1">
+                  {{ 'ORDERS.NEW_PART.NOTES_LABEL' | translate }}
+                </label>
+                <textarea
+                  [placeholder]="'ORDERS.NEW_PART.NOTES_PLACEHOLDER' | translate"
+                  [value]="notes()"
+                  (input)="onNotesInput($event)"
+                  class="w-full h-32 px-4 py-3 rounded-xl bg-sky-50 border border-sky-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-primary focus:ring-2 focus:ring-sky-100 transition-all resize-none"
+                ></textarea>
+              </div>
+              <div class="space-y-2">
+                <label class="text-sm font-semibold text-slate-700 ml-1">
+                  {{ 'ORDERS.NEW_PART.MATERIAL_LABEL' | translate }}
+                </label>
+                <div class="relative">
+                  <select
+                    (change)="onMaterialChange($event)"
+                    class="w-full h-12 px-4 rounded-xl bg-sky-50 border border-sky-200 text-slate-800 font-medium focus:outline-none focus:bg-white focus:border-primary focus:ring-2 focus:ring-sky-100 transition-all appearance-none cursor-pointer"
+                  >
+                    <option value="fiber" [selected]="material() === 'fiber'">
+                      {{ 'ORDERS.NEW_PART.MATERIAL_FIBER' | translate }}
+                    </option>
+                    <option value="sheet" [selected]="material() === 'sheet'">
+                      {{ 'ORDERS.NEW_PART.MATERIAL_SHEET' | translate }}
+                    </option>
+                  </select>
+                  <div
+                    class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-sky-500"
+                  >
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+          <section
+            id="dimensions-section"
+            class="bg-white rounded-2xl p-6 shadow-soft border border-sky-100"
+          >
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-ruler-combined text-sky-600"></i>
+                {{ 'ORDERS.NEW_PART.DIMENSIONS' | translate }}
+              </h2>
+              <button
+                type="button"
+                [disabled]="!canAddDimension()"
+                (click)="addDimension()"
+                class="px-5 py-2.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition-all shadow-md shadow-sky-200/50 disabled:opacity-50"
+              >
+                <i class="fa-solid fa-plus text-xs"></i>
+                {{ 'ORDERS.NEW_PART.ADD_DIMENSION' | translate }}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              @for (
+                dimension of dimensions();
+                track dimension.key;
+                let isLast = $last;
+                let total = $count
+              ) {
+                <div
+                  [class]="isLast && total % 2 === 1 ? 'md:col-span-2' : ''"
+                  class="flex items-center justify-between p-3 border border-sky-100 rounded-xl bg-sky-50 hover:border-sky-200 transition-colors"
+                >
+                  <div class="flex items-center gap-3 flex-1">
+                    <div
+                      class="w-14 h-12 flex items-center justify-center bg-white border border-sky-200 rounded-lg font-bold text-sky-700 text-base shadow-sm"
+                    >
+                      {{ dimension.key }}
+                    </div>
+                    <div class="flex flex-col flex-1 px-2">
+                      <span class="text-xs text-slate-400 font-medium">
+                        {{ 'ORDERS.NEW_PART.VALUE_IN_METERS' | translate }}
+                      </span>
+                      <div class="flex items-center gap-2">
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.1"
+                          [value]="dimension.value"
+                          (input)="onDimensionInput(dimension.key, $event)"
+                          class="w-full h-9 bg-transparent border-none text-slate-800 font-semibold focus:outline-none p-0 text-base"
+                        />
+                        <span class="text-slate-400 text-sm font-medium">m</span>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    (click)="removeDimension(dimension.key)"
+                    class="w-10 h-10 flex items-center justify-center text-rose-500 hover:bg-rose-50 rounded-lg transition-colors ml-2"
+                  >
+                    <i class="fa-regular fa-trash-can"></i>
+                  </button>
+                </div>
+              }
+            </div>
+
+            <div class="border-t border-sky-100 pt-6">
+              <h3 class="text-base font-bold text-slate-700 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-layer-group text-sky-600 text-sm"></i>
+                {{ 'ORDERS.NEW_PART.QUANTITY_UNITS' | translate }}
+              </h3>
+              <div
+                class="flex items-center bg-sky-50 border border-sky-200 rounded-xl px-6 h-14 max-w-xs"
+              >
+                <button
+                  type="button"
+                  (click)="adjustQuantity(-1)"
+                  class="w-10 h-10 flex items-center justify-center text-sky-600 hover:bg-sky-100 rounded-lg transition-colors"
+                >
+                  <i class="fa-solid fa-minus"></i>
+                </button>
+                <input
+                  type="number"
+                  min="1"
+                  [value]="quantity()"
+                  (change)="onQuantityChange($event)"
+                  class="flex-1 bg-transparent border-none text-center font-bold text-slate-800 focus:outline-none text-xl"
+                />
+                <button
+                  type="button"
+                  (click)="adjustQuantity(1)"
+                  class="w-10 h-10 flex items-center justify-center text-sky-600 hover:bg-sky-100 rounded-lg transition-colors"
+                >
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section
+            id="total-calculation-section"
+            class="bg-gradient-to-br from-sky-50 to-blue-50 border-2 border-sky-200 rounded-2xl p-8 shadow-float"
+          >
+            <h3 class="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
+              <i class="fa-solid fa-calculator text-sky-600"></i>
+              {{ 'ORDERS.NEW_PART.CALC_SUMMARY' | translate }}
+            </h3>
+            <div class="space-y-4">
+              <div class="flex justify-between items-center py-3 border-b border-sky-200">
+                <span class="text-slate-600 font-medium">
+                  {{ 'ORDERS.NEW_PART.AREA_PER_UNIT' | translate }}
+                </span>
+                <span class="text-sky-700 font-bold text-xl">
+                  {{ unitArea() | number: '1.2-2' }} m²
+                </span>
+              </div>
+              <div class="flex justify-between items-center py-4 bg-white/60 rounded-xl px-6">
+                <div>
+                  <span class="text-slate-800 font-bold text-lg">
+                    {{ 'ORDERS.NEW_PART.TOTAL_MATERIAL' | translate }}
+                  </span>
+                  <p class="text-slate-500 text-xs mt-1">
+                    ({{ quantity() }}
+                    {{
+                      (quantity() === 1
+                        ? 'ORDERS.ADD_PIECES.UNIT_ONE'
+                        : 'ORDERS.ADD_PIECES.UNIT_OTHER'
+                      ) | translate
+                    }})
+                  </p>
+                </div>
+                <span class="text-primary font-bold text-3xl">
+                  {{ totalArea() | number: '1.2-2' }} m²
+                </span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
