@@ -1,8 +1,9 @@
-<ion-content class="add-pieces-mobile-content">
-  <div class="min-h-full bg-bg-light flex flex-col pb-24">
-    <!-- Header Section -->
+<ion-header class="ion-no-border add-pieces-header">
+  <ion-toolbar class="add-pieces-header-toolbar">
     <header id="header" class="relative z-10 flex-shrink-0">
-      <div class="gradient-header pt-12 pb-16 px-5 rounded-b-[2.5rem] shadow-lg relative">
+      <div
+        class="mobile-blue-header gradient-header pt-12 pb-8 px-5 rounded-b-[2.5rem] shadow-lg relative"
+      >
         <div class="flex items-center mb-6">
           <button
             type="button"
@@ -31,21 +32,23 @@
         </div>
       </div>
     </header>
+    <div class="px-5 -mt-6 relative z-20 mb-4">
+      <button
+        type="button"
+        (click)="newPart.emit()"
+        class="new-piece-btn w-full !py-4 !px-6 !rounded-2xl !border !border-sky-100 bg-white text-primary font-bold shadow-float flex items-center justify-center gap-3 transition-all active:scale-95 hover:bg-sky-50"
+      >
+        <i class="fa-solid fa-camera text-lg text-sky-600"></i>
+        <span class="text-sky-700">{{ 'ORDERS.ADD_PIECES.NEW_PIECE_PHOTO' | translate }}</span>
+      </button>
+    </div>
+  </ion-toolbar>
+</ion-header>
 
+<ion-content class="add-pieces-mobile-content">
+  <div class="min-h-full bg-bg-light flex flex-col pb-8">
     <!-- Main Content -->
     <main id="main-content" class="px-5 pt-4 flex-1">
-      <!-- Action Button -->
-      <div class="mb-6">
-        <button
-          type="button"
-          (click)="newPart.emit()"
-          class="new-piece-btn w-full !py-4 !px-6 !rounded-2xl !border !border-sky-100 bg-white text-primary font-bold shadow-float flex items-center justify-center gap-3 transition-all active:scale-95 hover:bg-sky-50"
-        >
-          <i class="fa-solid fa-camera text-lg text-sky-600"></i>
-          <span class="text-sky-700">{{ 'ORDERS.ADD_PIECES.NEW_PIECE_PHOTO' | translate }}</span>
-        </button>
-      </div>
-
       <!-- Pieces already added to the order -->
       @if (addedPieces().length > 0) {
         <section class="mb-6 bg-white rounded-2xl p-4 shadow-soft border border-sky-100">
@@ -154,11 +157,13 @@
       }
     </main>
   </div>
+</ion-content>
 
-  <!-- Confirm drafted pieces -->
-  @if (addedPieces().length > 0) {
+<!-- Confirm drafted pieces -->
+@if (addedPieces().length > 0) {
+  <ion-footer class="ion-no-border add-pieces-footer">
     <div
-      class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-sm border-t border-slate-100 px-5 py-4 z-20"
+      class="bg-white/95 backdrop-blur-sm border-t border-slate-100 px-5 py-4"
     >
       <button
         type="button"
@@ -169,10 +174,11 @@
         <i class="fa-solid fa-check"></i>
       </button>
     </div>
-  }
+  </ion-footer>
+}
 
-  <!-- Add Part Modal Overlay -->
-  @if (selectedPart(); as part) {
+<!-- Add Part Modal Overlay -->
+@if (selectedPart(); as part) {
     <div id="add-part-modal" class="fixed inset-0 z-50">
       <!-- Backdrop -->
       <div
@@ -335,5 +341,4 @@
         </div>
       </div>
     </div>
-  }
-</ion-content>
+}

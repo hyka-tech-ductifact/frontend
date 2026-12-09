@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { IonContent } from '@ionic/angular/standalone';
+import { IonContent, IonFooter, IonHeader, IonToolbar } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { OrderPiece } from '../../../../../core/services/order.service';
 import type {
@@ -15,7 +15,7 @@ import type {
  */
 @Component({
   selector: 'app-add-pieces-mobile',
-  imports: [IonContent, TranslatePipe, DecimalPipe],
+  imports: [IonContent, IonFooter, IonHeader, IonToolbar, TranslatePipe, DecimalPipe],
   templateUrl: './add-pieces-mobile.component.html',
   styleUrl: './add-pieces-mobile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

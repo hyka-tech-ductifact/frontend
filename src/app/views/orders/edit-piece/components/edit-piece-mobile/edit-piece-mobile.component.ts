@@ -7,7 +7,7 @@ import {
   linkedSignal,
   output,
 } from '@angular/core';
-import { IonContent } from '@ionic/angular/standalone';
+import { IonContent, IonFooter, IonHeader, IonToolbar } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
   CustomDimension,
@@ -28,7 +28,7 @@ interface DimensionField {
  */
 @Component({
   selector: 'app-edit-piece-mobile',
-  imports: [IonContent, TranslatePipe, DecimalPipe],
+  imports: [IonContent, IonFooter, IonHeader, IonToolbar, TranslatePipe, DecimalPipe],
   templateUrl: './edit-piece-mobile.component.html',
   styleUrl: './edit-piece-mobile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
