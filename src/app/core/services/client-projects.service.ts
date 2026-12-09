@@ -2,7 +2,6 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import type { Client } from '../models/client.model';
 import type { CreateProjectDto, Project, ProjectStatus } from '../models/project.model';
 
 /** Shape of a single project as returned by the API (`ProjectResponse`). */
@@ -65,7 +64,7 @@ function mapProjectResponse(response: ProjectApiResponse, previous?: Project): P
 
 /**
  * API service for the "Client Projects" feature.
- * Resolves the owning client and lists, creates and deletes its projects.
+ * Lists, creates and deletes the projects of a client.
  */
 @Injectable({ providedIn: 'root' })
 export class ClientProjectsService {
@@ -79,17 +78,6 @@ export class ClientProjectsService {
 
   /** Last error message produced while loading projects, if any. */
   readonly error = signal<string | null>(null);
-
-  /**
-   * Fetches a client through `GET /clients/{client_id}` (`getClient`).
-   * @param {string} clientId - Unique client identifier.
-   * @returns {Observable<Client | null>} Stream emitting the client, or `null` when the request fails.
-   */
-  getClientById(clientId: string): Observable<Client | null> {
-    return this.http
-      .get<Client>(`${environment.apiUrl}/clients/${clientId}`)
-      .pipe(catchError(() => of(null)));
-  }
 
   /**
    * Loads the projects owned by a client through `GET /clients/{client_id}/projects`

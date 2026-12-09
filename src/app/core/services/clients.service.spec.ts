@@ -37,6 +37,39 @@ describe('ClientsService', () => {
     expect(service.totalClients()).toBe(11);
   });
 
+  it('resolves a client from the cached list without calling the API', async () => {
+    service.clients.set([{ id: 'client-id', name: 'Acme', user_id: 'user-id' }]);
+
+    expect(await firstValueFrom(service.getClientById('client-id'))).toMatchObject({
+      id: 'client-id',
+    });
+    http.expectNone(`${environment.apiUrl}/clients/client-id`);
+  });
+
+  it('fetches a client on a cache miss, stores it and reuses it afterwards', async () => {
+    const result = firstValueFrom(service.getClientById('client-id'));
+    const request = http.expectOne(`${environment.apiUrl}/clients/client-id`);
+    expect(request.request.method).toBe('GET');
+    request.flush({ id: 'client-id', name: 'Acme', user_id: 'user-id' });
+
+    expect(await result).toMatchObject({ id: 'client-id' });
+    expect(service.selectedClient()).toMatchObject({ id: 'client-id' });
+    expect(service.clients()).toEqual([]);
+
+    await firstValueFrom(service.getClientById('client-id'));
+    http.expectNone(`${environment.apiUrl}/clients/client-id`);
+  });
+
+  it('emits null when the fallback request fails', async () => {
+    const result = firstValueFrom(service.getClientById('missing'));
+    http
+      .expectOne(`${environment.apiUrl}/clients/missing`)
+      .flush({ error: 'client not found' }, { status: 404, statusText: 'Not Found' });
+
+    expect(await result).toBeNull();
+    expect(service.selectedClient()).toBeNull();
+  });
+
   it('sends only the CreateClientRequest fields when creating a client', async () => {
     const result = firstValueFrom(
       service.createClient({ name: 'Acme', phone: '+34 600', email: '', description: 'Notes' }),

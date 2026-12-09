@@ -6,6 +6,7 @@ import type { Client } from '../../../core/models/client.model';
 import type { CreateProjectDto } from '../../../core/models/project.model';
 import { DeviceService } from '../../../core/services/device.service';
 import { ClientProjectsService } from '../../../core/services/client-projects.service';
+import { ClientsService } from '../../../core/services/clients.service';
 import { NewProjectMobileComponent } from './components/new-project-mobile/new-project-mobile.component';
 import { NewProjectWebComponent } from './components/new-project-web/new-project-web.component';
 
@@ -26,6 +27,7 @@ export class NewProjectComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly clientProjectsService = inject(ClientProjectsService);
+  private readonly clientsService = inject(ClientsService);
 
   /** Service used to determine whether the app is running on a mobile device. */
   protected readonly deviceService = inject(DeviceService);
@@ -52,11 +54,12 @@ export class NewProjectComponent implements OnInit {
   });
 
   /**
-   * Loads the owning client so its name/phone can be shown alongside the form.
+   * Resolves the owning client (cached list first, API fallback) so its name/phone
+   * can be shown alongside the form.
    * @returns {void}
    */
   ngOnInit(): void {
-    this.clientProjectsService.getClientById(this.clientId).subscribe((client) => {
+    this.clientsService.getClientById(this.clientId).subscribe((client) => {
       this.client.set(client);
     });
   }
