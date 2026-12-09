@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { ActivatedRoute, Router } from '@angular/router';
 import type { Client } from '../../../core/models/client.model';
 import { ClientProjectsService } from '../../../core/services/client-projects.service';
+import { ClientsService } from '../../../core/services/clients.service';
 import { DeviceService } from '../../../core/services/device.service';
 import { ClientProjectsMobileComponent } from './components/client-projects-mobile/client-projects-mobile.component';
 import { ClientProjectsWebComponent } from './components/client-projects-web/client-projects-web.component';
@@ -28,6 +29,9 @@ export class ClientProjectsComponent implements OnInit {
   /** Service that resolves the client and manages its project list. */
   protected readonly clientProjectsService = inject(ClientProjectsService);
 
+  /** Service that resolves the client, reusing the cached list before calling the API. */
+  private readonly clientsService = inject(ClientsService);
+
   /** Identifier of the client whose projects are displayed, read from the route. */
   private readonly clientId = this.route.snapshot.paramMap.get('clientId') ?? '';
 
@@ -35,11 +39,11 @@ export class ClientProjectsComponent implements OnInit {
   protected readonly client = signal<Client | null>(null);
 
   /**
-   * Loads the client and its projects for the current route.
+   * Resolves the client (cached list first, API fallback) and loads its projects.
    * @returns {void}
    */
   ngOnInit(): void {
-    this.clientProjectsService.getClientById(this.clientId).subscribe((client) => {
+    this.clientsService.getClientById(this.clientId).subscribe((client) => {
       this.client.set(client);
     });
     void this.clientProjectsService.getClientProjects(this.clientId).subscribe();
