@@ -27,6 +27,18 @@
   background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 50%, #38bdf8 100%);
 }
 
+.view-header {
+  height: 9rem;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 2rem;
+}
+
+.view-header > div {
+  width: 100%;
+}
+
 /* Centered card-style Ionic modal (opened with `cssClass: 'new-order-modal'`). */
 
 ion-modal.new-order-modal {
