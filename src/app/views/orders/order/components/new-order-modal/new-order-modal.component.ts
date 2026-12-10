@@ -46,7 +46,7 @@ export class NewOrderModalComponent {
   /** Reactive form backing the modal fields. */
   protected readonly orderForm = this.formBuilder.nonNullable.group({
     code: ['', Validators.required],
-    description: ['', Validators.required],
+    description: [''],
     priority: ['normal' as NewOrderModalResult['priority']],
     deliveryDate: [''],
   });

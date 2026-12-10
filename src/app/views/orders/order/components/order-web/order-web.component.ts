@@ -64,7 +64,7 @@ export class OrderWebComponent {
   protected readonly orderForm = this.formBuilder.nonNullable.group({
     code: ['', Validators.required],
     priority: ['normal' as NewOrderPayload['priority']],
-    description: ['', Validators.required],
+    description: [''],
     category: ['conductos' as NewOrderPayload['category']],
     deliveryDate: [''],
   });

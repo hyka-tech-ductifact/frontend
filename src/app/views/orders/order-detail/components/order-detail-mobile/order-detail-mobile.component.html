@@ -47,25 +47,18 @@
 <ion-content class="order-detail-mobile-content">
   <div class="pb-8">
     <div class="px-5 pt-5 space-y-5">
-      <!-- Description -->
-      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-        <h2 class="text-lg font-bold text-slate-900 mb-2">
-          {{ 'ORDERS.WEB.DESCRIPTION_TITLE' | translate }}
-        </h2>
-        <p class="text-slate-500 text-sm leading-relaxed">{{ order()?.description }}</p>
-      </section>
-
-      <!-- Important notes -->
+      <!-- Important Notes -->
       <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
         <div class="flex items-center justify-between mb-2">
           <h2 class="text-lg font-bold text-slate-900">
             {{ 'ORDERS.WEB.NOTES_TITLE' | translate }}
           </h2>
-          <button type="button" class="text-[#0088cc] font-semibold text-sm appearance-none">
-            {{ 'ORDERS.WEB.EDIT_NOTES' | translate }}
-          </button>
         </div>
-        <p class="text-slate-400 text-sm italic">{{ 'ORDERS.WEB.NO_NOTES' | translate }}</p>
+        @if (order()?.description?.trim()) {
+          <p class="text-slate-600 text-sm leading-relaxed">{{ order()?.description }}</p>
+        } @else {
+          <p class="text-slate-400 text-sm italic">{{ 'ORDERS.WEB.NO_NOTES' | translate }}</p>
+        }
       </section>
 
       <!-- Pieces -->
