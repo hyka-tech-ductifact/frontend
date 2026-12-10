@@ -56,10 +56,19 @@ export class NewOrderModalComponent {
     'ORDERS.FORM.PRIORITY_NORMAL' | 'ORDERS.FORM.PRIORITY_HIGH' | 'ORDERS.FORM.PRIORITY_URGENT'
   >('ORDERS.FORM.PRIORITY_NORMAL');
 
+  /**
+   * Toggles the priority selection menu.
+   * @returns {void}
+   */
   protected togglePriorityMenu(): void {
     this.priorityMenuOpen.update((open) => !open);
   }
 
+  /**
+   * Selects an order priority and closes the priority menu.
+   * @param {NewOrderModalResult['priority']} priority - Priority to assign.
+   * @returns {void}
+   */
   protected selectPriority(priority: NewOrderModalResult['priority']): void {
     this.orderForm.controls.priority.setValue(priority);
     this.priorityLabel.set(

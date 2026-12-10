@@ -49,6 +49,10 @@ export class NewClientComponent implements OnInit {
     description: [''],
   });
 
+  /**
+   * Initializes the component and loads the client when editing.
+   * @returns {void}
+   */
   ngOnInit(): void {
     this.clientId = this.route.snapshot.paramMap.get('clientId') ?? '';
     this.isEditMode.set(Boolean(this.clientId));
@@ -58,6 +62,10 @@ export class NewClientComponent implements OnInit {
     }
   }
 
+  /**
+   * Loads the existing client and patches the form values.
+   * @returns {Promise<void>}
+   */
   private async loadClient(): Promise<void> {
     const client = await firstValueFrom(this.clientsService.getClientById(this.clientId));
     if (!client) {
@@ -131,6 +139,12 @@ export class NewClientComponent implements OnInit {
     void this.router.navigate(['/client']);
   }
 
+  /**
+   * Displays a translated toast notification.
+   * @param {string} messageKey - Translation key for the toast message.
+   * @param {'danger' | 'success'} color - Toast severity color.
+   * @returns {Promise<void>}
+   */
   private async showToast(messageKey: string, color: 'danger' | 'success'): Promise<void> {
     const toast = await this.toastController.create({
       message: this.translateService.instant(messageKey),
