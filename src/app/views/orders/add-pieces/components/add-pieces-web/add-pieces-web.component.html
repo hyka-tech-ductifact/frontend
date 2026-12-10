@@ -95,20 +95,14 @@
           {{ 'ORDERS.ADD_PIECES.AVAILABLE_PARTS' | translate }}
         </h2>
         <div class="flex items-center gap-3">
-          <button
-            type="button"
-            class="filter-sort-btn !px-4 !py-2 !rounded-lg !border !border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2"
-          >
-            <i class="fa-solid fa-filter"></i>
-            <span class="text-sm font-medium">{{ 'ORDERS.ADD_PIECES.FILTER' | translate }}</span>
-          </button>
-          <button
-            type="button"
-            class="filter-sort-btn !px-4 !py-2 !rounded-lg !border !border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2"
-          >
-            <i class="fa-solid fa-sort"></i>
-            <span class="text-sm font-medium">{{ 'ORDERS.ADD_PIECES.SORT' | translate }}</span>
-          </button>
+          <app-pieces-filter-sort
+            [typeFilter]="typeFilter()"
+            [includeArchived]="includeArchived()"
+            [sortId]="sortId()"
+            (typeFilterChange)="typeFilterChange.emit($event)"
+            (includeArchivedToggle)="includeArchivedToggle.emit()"
+            (sortChange)="sortChange.emit($event)"
+          />
         </div>
       </div>
 

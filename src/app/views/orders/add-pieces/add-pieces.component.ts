@@ -1,10 +1,22 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  input,
+} from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ToastController } from '@ionic/angular/standalone';
+import { EMPTY, catchError, debounce, switchMap, timer } from 'rxjs';
 import { DeviceService } from '../../../core/services/device.service';
 import { DimensionChange, OrderPiecesService } from '../../../core/services/order-pieces.service';
 import { AddPiecesMobileComponent } from './components/add-pieces-mobile/add-pieces-mobile.component';
 import { AddPiecesWebComponent } from './components/add-pieces-web/add-pieces-web.component';
+
+/** Delay, in milliseconds, between the last change of the search box and the catalog request. */
+const SEARCH_DEBOUNCE_MS = 300;
 
 /**
  * Smart (container) component of the "Add pieces" view of an order.
@@ -20,6 +32,7 @@ import { AddPiecesWebComponent } from './components/add-pieces-web/add-pieces-we
 })
 export class AddPiecesComponent implements OnInit {
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly toastController = inject(ToastController);
 
   /** Service used to determine whether the app is running on a mobile device. */
@@ -27,6 +40,9 @@ export class AddPiecesComponent implements OnInit {
 
   /** Catalog search, selection, drafting and calculation state. */
   protected readonly piecesService = inject(OrderPiecesService);
+
+  /** Emits the search, filter and sort selection every time it changes. */
+  private readonly catalogQuery$ = toObservable(this.piecesService.catalogQuery);
 
   /** Identifier of the client owning the project, bound from the `:clientId` route segment. */
   public readonly clientId = input<string>();
@@ -39,21 +55,33 @@ export class AddPiecesComponent implements OnInit {
 
   /**
    * Starts a draft for the order (kept when returning from the new part form) and loads the
-   * piece definitions the user can pick from.
+   * piece definitions the user can pick from. The catalog is reloaded whenever the search,
+   * filter or sort changes; typing is debounced and an outdated request is cancelled.
    * @returns {void}
    */
   ngOnInit(): void {
     const orderId = this.orderId();
     if (orderId) this.piecesService.startDraft(orderId);
 
-    this.piecesService.loadCatalog().subscribe({
-      /**
-       * Tells the user the catalog could not be loaded.
-       * @param {unknown} error - The HTTP error.
-       * @returns {void}
-       */
-      error: (error: unknown) => void this.showError('Could not load the parts catalog.', error),
-    });
+    let isFirstLoad = true;
+    this.catalogQuery$
+      .pipe(
+        debounce(() => {
+          const delay = isFirstLoad ? 0 : SEARCH_DEBOUNCE_MS;
+          isFirstLoad = false;
+          return timer(delay);
+        }),
+        switchMap(() =>
+          this.piecesService.loadCatalog().pipe(
+            catchError((error: unknown) => {
+              void this.showError('Could not load the parts catalog.', error);
+              return EMPTY;
+            }),
+          ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
   }
 
   /**

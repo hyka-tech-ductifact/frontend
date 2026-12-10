@@ -6,7 +6,6 @@
 /* Unlayered rules: Ionic's normalize.css button reset beats Tailwind v4 layered utilities. */
 .new-part-btn,
 .confirm-btn,
-.filter-sort-btn,
 .add-to-order-btn {
   display: flex;
   align-items: center;
@@ -43,15 +42,6 @@
 .add-to-order-btn {
   width: 100%;
   padding: 1rem;
-}
-
-.filter-sort-btn {
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  color: #475569;
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.5rem !important;
 }
 
 .input-measure {

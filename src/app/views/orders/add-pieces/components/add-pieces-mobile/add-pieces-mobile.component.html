@@ -82,6 +82,28 @@
         </section>
       }
 
+      <div class="mb-4 relative z-30 flex items-center justify-between gap-3">
+        <span class="text-sm font-bold text-slate-600">
+          {{
+            (totalCount() === 1
+              ? 'ORDERS.ADD_PIECES.PIECES_COUNT_ONE'
+              : 'ORDERS.ADD_PIECES.PIECES_COUNT_OTHER'
+            ) | translate: { count: totalCount() }
+          }}
+        </span>
+        <div class="flex items-center gap-2">
+          <app-pieces-filter-sort
+            [compact]="true"
+            [typeFilter]="typeFilter()"
+            [includeArchived]="includeArchived()"
+            [sortId]="sortId()"
+            (typeFilterChange)="typeFilterChange.emit($event)"
+            (includeArchivedToggle)="includeArchivedToggle.emit()"
+            (sortChange)="sortChange.emit($event)"
+          />
+        </div>
+      </div>
+
       <!-- Grid Layout -->
       @if (parts().length > 0) {
         <div id="items-grid" class="grid grid-cols-2 gap-4 pb-6">

@@ -1,0 +1,135 @@
+/* `contents` lets the compact panels position against the toolbar row of the parent. */
+:host {
+  display: contents;
+}
+
+.menu-anchor-relative {
+  position: relative;
+}
+
+.menu-anchor {
+  position: relative;
+}
+
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+/* Unlayered rules: Ionic's normalize.css button reset beats Tailwind v4 layered utilities. */
+.toolbar-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  color: #475569;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+
+  &:hover,
+  &.toolbar-btn-active {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+  }
+}
+
+.menu-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 50;
+  width: 15rem;
+  max-width: calc(100vw - 2.5rem);
+  padding: 0.5rem;
+  background-color: #ffffff;
+  border: 1px solid #f1f5f9;
+  border-radius: 1rem;
+  box-shadow:
+    0 10px 30px -8px rgba(15, 23, 42, 0.18),
+    0 4px 10px -4px rgba(15, 23, 42, 0.08);
+  animation: menu-pop-in 120ms ease-out;
+}
+
+.menu-panel-compact {
+  right: 0;
+  left: auto;
+  max-height: 60vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  width: min(15rem, calc(100vw - 2.5rem));
+}
+
+.menu-label {
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.25rem;
+  color: #94a3b8;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.menu-divider {
+  height: 1px;
+  margin: 0.25rem 0.5rem;
+  background-color: #f1f5f9;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  color: #475569;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0.625rem !important;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: background-color 0.15s;
+
+  &:hover {
+    background-color: #f8fafc;
+  }
+
+  &.menu-item-active {
+    color: #0f172a;
+    font-weight: 600;
+    background-color: #f0f9ff;
+  }
+}
+
+.menu-check {
+  color: #0ea5e9;
+  font-size: 0.75rem;
+}
+
+@keyframes menu-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -24,6 +24,96 @@ const PAGE_SIZE = 5;
 /** Simulated latency, in milliseconds, of the mock "load more" request. */
 const LOAD_MORE_DELAY_MS = 400;
 
+/** Maximum length of the `search` parameter accepted by `listPieceDefinitions`. */
+const MAX_SEARCH_LENGTH = 200;
+
+/** Origin filter of the catalog (`predefined` query parameter). */
+export type PieceTypeFilter = 'all' | 'predefined' | 'custom';
+
+/** Identifier of a sort option of the catalog. */
+export type PieceSortId =
+  | 'default'
+  | 'name_asc'
+  | 'name_desc'
+  | 'created_desc'
+  | 'created_asc'
+  | 'updated_desc'
+  | 'predefined_first'
+  | 'archived_desc';
+
+/** Selectable option of the catalog filter or sort menus. */
+export interface PieceMenuOption<T extends string> {
+  id: T;
+  /** Translation key of the option label. */
+  labelKey: string;
+}
+
+/** Options of the "type" filter, mapped to the `predefined` query parameter. */
+export const PIECE_TYPE_FILTER_OPTIONS: readonly PieceMenuOption<PieceTypeFilter>[] = [
+  { id: 'all', labelKey: 'ORDERS.ADD_PIECES.FILTER_ALL' },
+  { id: 'predefined', labelKey: 'ORDERS.ADD_PIECES.FILTER_PREDEFINED' },
+  { id: 'custom', labelKey: 'ORDERS.ADD_PIECES.FILTER_CUSTOM' },
+];
+
+/** Options of the sort menu, mapped to the `sort_by` / `sort_order` query parameters. */
+export const PIECE_SORT_OPTIONS: readonly PieceMenuOption<PieceSortId>[] = [
+  { id: 'default', labelKey: 'ORDERS.ADD_PIECES.SORT_DEFAULT' },
+  { id: 'name_asc', labelKey: 'ORDERS.ADD_PIECES.SORT_NAME_ASC' },
+  { id: 'name_desc', labelKey: 'ORDERS.ADD_PIECES.SORT_NAME_DESC' },
+  { id: 'created_desc', labelKey: 'ORDERS.ADD_PIECES.SORT_CREATED_DESC' },
+  { id: 'created_asc', labelKey: 'ORDERS.ADD_PIECES.SORT_CREATED_ASC' },
+  { id: 'updated_desc', labelKey: 'ORDERS.ADD_PIECES.SORT_UPDATED_DESC' },
+  { id: 'predefined_first', labelKey: 'ORDERS.ADD_PIECES.SORT_PREDEFINED_FIRST' },
+  { id: 'archived_desc', labelKey: 'ORDERS.ADD_PIECES.SORT_ARCHIVED_DESC' },
+];
+
+/** `sort_by` / `sort_order` pair sent to the API for each sort option (`default` sends none). */
+const SORT_PARAMS: Record<
+  Exclude<PieceSortId, 'default'>,
+  { sortBy: string; sortOrder: 'asc' | 'desc' }
+> = {
+  name_asc: { sortBy: 'name', sortOrder: 'asc' },
+  name_desc: { sortBy: 'name', sortOrder: 'desc' },
+  created_desc: { sortBy: 'created_at', sortOrder: 'desc' },
+  created_asc: { sortBy: 'created_at', sortOrder: 'asc' },
+  updated_desc: { sortBy: 'updated_at', sortOrder: 'desc' },
+  predefined_first: { sortBy: 'predefined', sortOrder: 'desc' },
+  archived_desc: { sortBy: 'archived_at', sortOrder: 'desc' },
+};
+
+/** Search, filter and sort selection applied to `listPieceDefinitions`. */
+export interface PieceCatalogQuery {
+  search: string;
+  type: PieceTypeFilter;
+  includeArchived: boolean;
+  sort: PieceSortId;
+}
+
+/**
+ * Builds the `listPieceDefinitions` query parameters, omitting empty or unset ones.
+ * @param {PieceCatalogQuery} query - Selected search, filter and sort.
+ * @param {number} page - Page number to request (1-based).
+ * @param {number} pageSize - Number of definitions per page (max 100).
+ * @returns {HttpParams} The query parameters.
+ */
+export function buildPieceDefinitionParams(
+  query: PieceCatalogQuery,
+  page: number,
+  pageSize: number,
+): HttpParams {
+  let params = new HttpParams().set('page', page.toString()).set('page_size', pageSize.toString());
+
+  const search = query.search.trim().slice(0, MAX_SEARCH_LENGTH);
+  if (search) params = params.set('search', search);
+  if (query.type !== 'all') params = params.set('predefined', query.type === 'predefined');
+  if (query.includeArchived) params = params.set('include_archived', true);
+  if (query.sort !== 'default') {
+    const { sortBy, sortOrder } = SORT_PARAMS[query.sort];
+    params = params.set('sort_by', sortBy).set('sort_order', sortOrder);
+  }
+  return params;
+}
+
 /** Measurement values keyed by the dimension key (e.g. `{ a: 0.4, b: 0.3 }`). */
 export type DimensionValues = Record<string, number>;
 
@@ -245,6 +335,23 @@ export class OrderPiecesService {
   /** Text typed in the search box. */
   readonly searchTerm = signal('');
 
+  /** Origin filter selected in the filter menu. */
+  readonly typeFilter = signal<PieceTypeFilter>('all');
+
+  /** Whether archived piece definitions are included. */
+  readonly includeArchived = signal(false);
+
+  /** Sort option selected in the sort menu. */
+  readonly sortId = signal<PieceSortId>('default');
+
+  /** Search, filter and sort sent to `listPieceDefinitions`; a change requires reloading the catalog. */
+  readonly catalogQuery = computed<PieceCatalogQuery>(() => ({
+    search: this.searchTerm(),
+    type: this.typeFilter(),
+    includeArchived: this.includeArchived(),
+    sort: this.sortId(),
+  }));
+
   /** Number of (filtered) parts currently revealed. */
   readonly visibleCount = signal(PAGE_SIZE);
 
@@ -263,14 +370,8 @@ export class OrderPiecesService {
   /** Pieces drafted for the order and not yet committed. */
   readonly addedPieces = signal<OrderPiece[]>([]);
 
-  /** Catalog parts matching the search term by name, code or initials. */
-  readonly filteredParts = computed(() => {
-    const term = this.searchTerm().trim().toLowerCase();
-    if (!term) return this.catalog();
-    return this.catalog().filter((part) =>
-      [part.name, part.code, part.initials].some((text) => text.toLowerCase().includes(term)),
-    );
-  });
+  /** Catalog parts matching the search, filter and sort (applied by the API). */
+  readonly filteredParts = computed(() => this.catalog());
 
   /** Filtered parts revealed so far. */
   readonly visibleParts = computed(() => this.filteredParts().slice(0, this.visibleCount()));
@@ -298,27 +399,25 @@ export class OrderPiecesService {
   );
 
   /**
-   * Restarts the pagination whenever the search term changes.
+   * Restarts the pagination whenever the search, filter or sort changes.
    */
   constructor() {
     effect(() => {
-      this.searchTerm();
+      this.catalogQuery();
       untracked(() => this.visibleCount.set(PAGE_SIZE));
     });
   }
 
   /**
    * Loads the piece definitions through `GET /piece-definitions` (`listPieceDefinitions`) and
-   * replaces the catalog with them. Requests the maximum page size (100) so the client-side
-   * search covers the whole catalog.
+   * replaces the catalog with them, applying the current search, filter and sort. Requests the
+   * maximum page size (100) so the list covers the whole catalog.
    * @param {number} page - Page number to request (1-based).
    * @param {number} pageSize - Number of definitions per page (max 100).
    * @returns {Observable<CatalogPart[]>} Stream emitting the loaded catalog parts.
    */
   loadCatalog(page = 1, pageSize = 100): Observable<CatalogPart[]> {
-    const params = new HttpParams()
-      .set('page', page.toString())
-      .set('page_size', pageSize.toString());
+    const params = buildPieceDefinitionParams(this.catalogQuery(), page, pageSize);
 
     return this.http
       .get<PaginatedPieceDefinitionApiResponse>(`${environment.apiUrl}/piece-definitions`, {
@@ -347,6 +446,32 @@ export class OrderPiecesService {
    */
   setSearchTerm(term: string): void {
     this.searchTerm.set(term);
+  }
+
+  /**
+   * Updates the origin filter of the catalog.
+   * @param {PieceTypeFilter} type - Selected filter.
+   * @returns {void}
+   */
+  setTypeFilter(type: PieceTypeFilter): void {
+    this.typeFilter.set(type);
+  }
+
+  /**
+   * Toggles whether archived piece definitions are listed.
+   * @returns {void}
+   */
+  toggleIncludeArchived(): void {
+    this.includeArchived.update((value) => !value);
+  }
+
+  /**
+   * Updates the sort order of the catalog.
+   * @param {PieceSortId} sort - Selected sort option.
+   * @returns {void}
+   */
+  setSort(sort: PieceSortId): void {
+    this.sortId.set(sort);
   }
 
   /**
@@ -597,12 +722,15 @@ export class OrderPiecesService {
   }
 
   /**
-   * Restores the initial state: no search, selection or drafted pieces.
+   * Restores the initial state: no search, filter, sort, selection or drafted pieces.
    * @returns {void}
    */
   reset(): void {
     this.draftOrderId = null;
     this.searchTerm.set('');
+    this.typeFilter.set('all');
+    this.includeArchived.set(false);
+    this.sortId.set('default');
     this.visibleCount.set(PAGE_SIZE);
     this.isLoadingMore.set(false);
     this.selectedPart.set(null);
