@@ -1,11 +1,10 @@
-<ion-content class="edit-piece-mobile-content">
-  <div class="relative w-full bg-bg-light text-gray-800 min-h-full flex flex-col">
-    <!-- Header Section -->
+<ion-header class="ion-no-border edit-piece-header">
+  <ion-toolbar class="edit-piece-header-toolbar">
     <header
       id="header"
-      class="gradient-header pt-12 pb-8 px-6 rounded-b-[30px] shadow-lg relative z-10 shrink-0"
+      class="mobile-blue-header gradient-header pt-12 pb-8 px-6 rounded-b-[2.5rem] shadow-lg"
     >
-      <div class="flex items-center">
+      <div class="flex items-center mb-3">
         <button
           type="button"
           (click)="cancelled.emit()"
@@ -17,10 +16,30 @@
           {{ 'ORDERS.EDIT_PIECE.TITLE' | translate }}
         </h1>
       </div>
+      <!-- <div class="edit-piece-summary"> -->
+      <div class="glass-card rounded-2xl p-5 text-white shadow-lg">
+        <h2 class="text-xl font-bold text-white mb-3 margin-top-card-text">{{ piece().name }}</h2>
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-sm text-sky-100">
+            {{ 'ORDERS.EDIT_PIECE.AREA_PER_UNIT' | translate }}
+          </span>
+          <span class="font-bold text-white">{{ unitArea() | number: '1.2-2' }} m²</span>
+        </div>
+        <div class="flex justify-between items-center pt-2 border-t border-white/20">
+          <span class="text-sm font-medium text-sky-100">
+            {{ 'ORDERS.EDIT_PIECE.TOTAL_UNITS' | translate: { count: quantity() } }}
+          </span>
+          <span class="font-bold text-xl text-white">{{ totalArea() | number: '1.2-2' }} m²</span>
+        </div>
+      </div>
     </header>
+  </ion-toolbar>
+</ion-header>
 
+<ion-content class="edit-piece-mobile-content">
+  <div class="relative w-full bg-bg-light text-gray-800 min-h-full flex flex-col">
     <!-- Main Content -->
-    <main id="main-content" class="flex-1 px-5 pt-6 pb-56">
+    <main id="main-content" class="flex-1 px-5 pt-6 pb-8">
       <!-- Image Container -->
       <div
         class="w-full aspect-square bg-sky-50 rounded-2xl border border-sky-100 mb-5 overflow-hidden flex items-center justify-center"
@@ -30,12 +49,6 @@
           [alt]="'ORDERS.EDIT_PIECE.IMAGE_ALT' | translate"
           class="w-full h-full object-contain p-2"
         />
-      </div>
-
-      <!-- Piece Info -->
-      <div class="bg-sky-50 rounded-2xl p-4 mb-6 border border-sky-100">
-        <h4 class="font-bold text-gray-900 text-sm mb-1">{{ piece().name }}</h4>
-        <p class="text-slate-600 text-xs">{{ piece().description }}</p>
       </div>
 
       <!-- Quantity -->
@@ -71,7 +84,6 @@
         <label class="block text-sm font-bold text-gray-700 mb-1">
           {{ 'ORDERS.EDIT_PIECE.DIMENSIONS' | translate }}
         </label>
-
         @for (field of fields(); track field.key) {
           <!-- Input Row -->
           <div
@@ -94,31 +106,15 @@
           </div>
         }
       </div>
-
-      <!-- Summary Box -->
-      <div class="bg-sky-50 rounded-2xl p-4 border border-sky-100">
-        <div class="flex justify-between items-center mb-2">
-          <span class="text-slate-600 text-sm">
-            {{ 'ORDERS.EDIT_PIECE.AREA_PER_UNIT' | translate }}
-          </span>
-          <span class="font-bold text-sky-700">{{ unitArea() | number: '1.2-2' }} m²</span>
-        </div>
-        <div class="flex justify-between items-center pt-2 border-t border-sky-200">
-          <span class="text-slate-700 text-sm font-medium">
-            {{ 'ORDERS.EDIT_PIECE.TOTAL_UNITS' | translate: { count: quantity() } }}
-          </span>
-          <span class="font-bold text-xl text-sky-700">{{ totalArea() | number: '1.2-2' }} m²</span>
-        </div>
-      </div>
     </main>
   </div>
 
   <!-- Footer Actions -->
-  <div
-    id="footer-actions"
-    class="fixed bottom-0 left-0 right-0 bg-white shadow-[0_-4px_20px_rgba(0,0,0,0.05)] rounded-t-[30px] p-6 z-50"
-  >
-    <div class="flex flex-col gap-3 max-w-[375px] mx-auto">
+</ion-content>
+
+<ion-footer class="ion-no-border edit-piece-footer">
+  <div class="bg-white shadow-[0_-4px_20px_rgba(0,0,0,0.05)] rounded-t-[30px] px-6 py-4">
+    <div id="footer-actions" class="flex flex-col gap-3 max-w-[375px] mx-auto">
       <button
         type="button"
         (click)="onSave()"
@@ -137,4 +133,4 @@
       </button>
     </div>
   </div>
-</ion-content>
+</ion-footer>

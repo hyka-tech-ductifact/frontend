@@ -1,13 +1,59 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .edit-piece-mobile-content {
   --background: #f0f9ff;
+  flex: 1 1 0%;
+  min-height: 0;
+}
+
+.edit-piece-mobile-content::part(scroll) {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.edit-piece-header {
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.edit-piece-footer {
+  flex-shrink: 0;
+  background: #ffffff;
+}
+
+.edit-piece-header-toolbar {
+  --background: transparent;
+  --border-width: 0;
+  --min-height: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  overflow: visible;
+}
+
+.margin-top-card-text {
+  margin-top: 0rem;
+}
+
+.glass-card {
+  padding: 1rem 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 25px -8px rgba(12, 74, 110, 0.25);
+  backdrop-filter: blur(12px);
 }
 
 /* Unlayered rules: Ionic's normalize.css button reset beats Tailwind v4 layered utilities. */
+
 .save-btn,
 .delete-btn {
   display: flex;

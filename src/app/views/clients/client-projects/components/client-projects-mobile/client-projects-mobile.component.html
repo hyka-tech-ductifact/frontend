@@ -2,10 +2,10 @@
 <ion-header class="ion-no-border">
   <ion-toolbar class="client-projects-header-toolbar">
     <div
-      class="pt-12 pb-8 px-6 rounded-b-[2.5rem] relative z-10 shadow-lg text-white"
+      class="mobile-blue-header pt-12 pb-8 px-6 rounded-b-[2.5rem] relative z-10 shadow-lg text-white"
       style="background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 50%, #38bdf8 100%)"
     >
-      <div class="flex items-center mb-8">
+      <div class="flex items-center mb-8 margin-bottom-card">
         <button
           type="button"
           (click)="goBack()"
@@ -18,7 +18,7 @@
         </h1>
       </div>
       <div class="glass-card rounded-2xl p-5 text-white shadow-lg">
-        <h2 class="text-xl font-bold mb-3">{{ client()?.name }}</h2>
+        <h2 class="text-xl font-bold mb-3 margin-top-card-text">{{ client()?.name }}</h2>
         @if (client()?.phone) {
           <div class="flex flex-col space-y-2.5 text-sm font-medium opacity-95">
             <div class="flex items-center">
@@ -39,7 +39,7 @@
       </div>
     </div>
     <!-- Floating Add Button (Scrolls up with the list) -->
-    <div class="px-6 -mt-7 relative z-20 mb-6">
+    <div class="px-6 mt-1 relative z-20 mb-6">
       <button type="button" (click)="onAdd()" class="mobile-add-button group">
         <ion-icon
           name="add-outline"
@@ -68,23 +68,34 @@
           class="bg-white rounded-3xl p-5 shadow-soft border border-slate-100 cursor-pointer hover:shadow-lg transition-shadow"
           (click)="onViewOrders(project)"
         >
-          <div class="flex items-start mb-4">
-            <div
-              [class]="
-                'w-14 h-14 rounded-2xl bg-gradient-to-br flex items-center justify-center flex-shrink-0 mr-4 shadow-md text-white ' +
-                getIconGradientClass(project.status)
-              "
+          <div class="flex items-start justify-between mb-4">
+            <div class="flex items-start">
+              <div
+                [class]="
+                  'w-14 h-14 rounded-2xl bg-gradient-to-br flex items-center justify-center flex-shrink-0 mr-4 shadow-md text-white ' +
+                  getIconGradientClass(project.status)
+                "
+              >
+                <i class="fa-regular fa-folder-open text-2xl"></i>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-slate-800 leading-tight mb-1">
+                  {{ project.name }}
+                </h3>
+                @if (project.description) {
+                  <p class="text-sm text-slate-500 leading-snug">{{ project.description }}</p>
+                }
+              </div>
+            </div>
+            <button
+              type="button"
+              (click)="$event.stopPropagation(); onEdit(project)"
+              class="project-edit-icon-mobile"
+              [attr.aria-label]="'CLIENTS.PROJECTS.CARD.EDIT_PROJECT' | translate"
+              [title]="'CLIENTS.PROJECTS.CARD.EDIT_PROJECT' | translate"
             >
-              <i class="fa-regular fa-folder-open text-2xl"></i>
-            </div>
-            <div>
-              <h3 class="text-lg font-bold text-slate-800 leading-tight mb-1">
-                {{ project.name }}
-              </h3>
-              @if (project.description) {
-                <p class="text-sm text-slate-500 leading-snug">{{ project.description }}</p>
-              }
-            </div>
+              <i class="fa-solid fa-pencil text-lg"></i>
+            </button>
           </div>
 
           <div class="flex items-center justify-between mb-3">

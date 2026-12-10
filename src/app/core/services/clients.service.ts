@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { EMPTY, Observable, catchError, finalize, tap } from 'rxjs';
+import { EMPTY, Observable, catchError, finalize, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import type {
   Client,
@@ -15,6 +15,9 @@ export class ClientsService {
 
   readonly clients = signal<Client[]>([]);
   readonly totalClients = signal<number>(0);
+
+  /** Client fetched individually through `GET /clients/{client_id}` when it was not in the cached list. */
+  readonly selectedClient = signal<Client | null>(null);
   readonly isLoading = signal<boolean>(false);
   readonly error = signal<string | null>(null);
 
@@ -65,9 +68,6 @@ export class ClientsService {
       phone: payload.phone,
       email: payload.email,
       description: payload.description,
-      // TODO(api): `address` and `type` are not in CreateClientRequest; uncomment once confirmed.
-      // address: payload.address,
-      // type: payload.type,
     };
 
     return this.http.post<Client>(`${environment.apiUrl}/clients`, body).pipe(
@@ -79,21 +79,51 @@ export class ClientsService {
   }
 
   /**
-   * Placeholder for future client detail lookup flow.
+   * Resolves a client, reusing the cached list (or the last individually fetched client)
+   * and only calling `GET /clients/{client_id}` (`getClient`) on a cache miss, such as a
+   * direct URL load or browser refresh. A fetched client is stored in `selectedClient`
+   * so the paginated `clients` list is left untouched.
    * @param {string} id - The client identifier.
+   * @returns {Observable<Client | null>} Stream emitting the client, or `null` when it cannot be loaded.
    */
-  getClientById(id: string): void {
-    void id;
+  getClientById(id: string): Observable<Client | null> {
+    const cached =
+      this.clients().find((client) => client.id === id) ??
+      (this.selectedClient()?.id === id ? this.selectedClient() : null);
+
+    if (cached) {
+      return of(cached);
+    }
+
+    return this.http.get<Client>(`${environment.apiUrl}/clients/${id}`).pipe(
+      tap((client) => this.selectedClient.set(client)),
+      catchError(() => of(null)),
+    );
   }
 
   /**
-   * Placeholder for future client update flow.
+   * Updates a client through `PUT /clients/{client_id}` (`updateClient`) and
+   * refreshes the cached client state after success.
    * @param {string} id - The client identifier.
    * @param {UpdateClientDto} payload - The partial client payload.
+   * @returns {Observable<Client>} Stream emitting the updated client.
    */
-  updateClient(id: string, payload: UpdateClientDto): void {
-    void id;
-    void payload;
+  updateClient(id: string, payload: UpdateClientDto): Observable<Client> {
+    const body: UpdateClientDto = {
+      name: payload.name,
+      phone: payload.phone,
+      email: payload.email,
+      description: payload.description,
+    };
+
+    return this.http.put<Client>(`${environment.apiUrl}/clients/${id}`, body).pipe(
+      tap((client) => {
+        this.clients.update((clients) =>
+          clients.map((current) => (current.id === id ? client : current)),
+        );
+        this.selectedClient.update((current) => (current?.id === id ? client : current));
+      }),
+    );
   }
 
   /**
@@ -109,6 +139,7 @@ export class ClientsService {
     return this.http.delete<void>(`${environment.apiUrl}/clients/${id}`, { params }).pipe(
       tap(() => {
         this.clients.update((clients) => clients.filter((client) => client.id !== id));
+        this.selectedClient.update((client) => (client?.id === id ? null : client));
         this.totalClients.update((total) => Math.max(0, total - 1));
       }),
     );

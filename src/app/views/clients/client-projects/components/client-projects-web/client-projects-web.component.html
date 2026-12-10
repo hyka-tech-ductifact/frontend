@@ -1,7 +1,7 @@
 <div class="block h-auto bg-slate-50 md:h-full md:flex md:flex-col md:overflow-hidden">
   <!-- Top Header -->
   <header
-    class="px-8 py-6 text-white flex-shrink-0"
+    class="view-header text-white flex-shrink-0"
     style="background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 50%, #38bdf8 100%)"
   >
     <div class="flex items-center justify-between">
@@ -129,9 +129,22 @@
                   }
                 </div>
               </div>
-              @if (project.createdAt) {
-                <span class="text-xs text-slate-400 font-medium">{{ project.createdAt }}</span>
-              }
+              <div class="flex items-center gap-1 -mt-2 -mr-2">
+                @if (project.createdAt) {
+                  <span class="text-xs text-slate-400 font-medium mr-1">
+                    {{ project.createdAt }}
+                  </span>
+                }
+                <button
+                  type="button"
+                  (click)="$event.stopPropagation(); onEdit(project)"
+                  class="project-edit-icon"
+                  [attr.aria-label]="'CLIENTS.PROJECTS.CARD.EDIT_PROJECT' | translate"
+                  [title]="'CLIENTS.PROJECTS.CARD.EDIT_PROJECT' | translate"
+                >
+                  <i class="fa-solid fa-pencil"></i>
+                </button>
+              </div>
             </div>
 
             <div class="flex items-center mb-4">

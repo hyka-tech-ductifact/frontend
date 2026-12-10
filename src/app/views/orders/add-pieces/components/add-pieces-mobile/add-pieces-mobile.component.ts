@@ -1,13 +1,16 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { IonContent } from '@ionic/angular/standalone';
+import { IonContent, IonFooter, IonHeader, IonToolbar } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { OrderPiece } from '../../../../../core/services/order.service';
 import type {
   CatalogPart,
   DimensionChange,
   DimensionValues,
+  PieceSortId,
+  PieceTypeFilter,
 } from '../../../../../core/services/order-pieces.service';
+import { PiecesFilterSortComponent } from '../pieces-filter-sort/pieces-filter-sort.component';
 
 /**
  * Mobile presentation component of the "Add pieces" view, mirroring the
@@ -15,7 +18,15 @@ import type {
  */
 @Component({
   selector: 'app-add-pieces-mobile',
-  imports: [IonContent, TranslatePipe, DecimalPipe],
+  imports: [
+    IonContent,
+    IonFooter,
+    IonHeader,
+    IonToolbar,
+    TranslatePipe,
+    DecimalPipe,
+    PiecesFilterSortComponent,
+  ],
   templateUrl: './add-pieces-mobile.component.html',
   styleUrl: './add-pieces-mobile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,6 +37,18 @@ export class AddPiecesMobileComponent {
 
   /** Text currently typed in the search box. */
   readonly searchTerm = input('');
+
+  /** Number of parts matching the search, filter and sort. */
+  readonly totalCount = input(0);
+
+  /** Origin filter currently applied. */
+  readonly typeFilter = input<PieceTypeFilter>('all');
+
+  /** Whether archived pieces are currently included. */
+  readonly includeArchived = input(false);
+
+  /** Sort option currently applied. */
+  readonly sortId = input<PieceSortId>('default');
 
   /** Whether more catalog parts can be revealed. */
   readonly canLoadMore = input(false);
@@ -62,6 +85,15 @@ export class AddPiecesMobileComponent {
 
   /** Emitted with the typed text when the search changes. */
   readonly searchChange = output<string>();
+
+  /** Emitted with the selected origin filter. */
+  readonly typeFilterChange = output<PieceTypeFilter>();
+
+  /** Emitted when the user toggles the archived pieces. */
+  readonly includeArchivedToggle = output<void>();
+
+  /** Emitted with the selected sort option. */
+  readonly sortChange = output<PieceSortId>();
 
   /** Emitted when the user asks for more catalog parts. */
   readonly loadMore = output<void>();

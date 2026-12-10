@@ -25,6 +25,9 @@ export class NewProjectMobileComponent {
   /** Whether a create-project request is in progress. */
   readonly isSubmitting = input(false);
 
+  /** Whether the form is updating an existing project. */
+  readonly isEditMode = input(false);
+
   /** Translation key for a failed create-project request, if any. */
   readonly errorMessage = input<string | null>(null);
 

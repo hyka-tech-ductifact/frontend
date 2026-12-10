@@ -24,7 +24,8 @@ ion-header {
 }
 
 .order-detail-header {
-  padding-top: max(3rem, calc(var(--ion-safe-area-top, 0px) + 1rem));
+  padding-top: 3rem;
+  height: 17.1875rem;
 }
 
 .order-detail-mobile-content {

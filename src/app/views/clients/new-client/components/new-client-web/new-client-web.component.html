@@ -1,4 +1,4 @@
-<header class="gradient-header px-8 py-6 text-white">
+<header class="view-header gradient-header text-white">
   <div class="flex items-center justify-between">
     <div class="flex items-center gap-4">
       <button
@@ -10,7 +10,10 @@
       </button>
       <div>
         <h1 class="text-3xl font-bold tracking-tight">
-          {{ 'CLIENTS.NEW_CLIENT.TITLE' | translate }}
+          {{
+            (isEditMode() ? 'CLIENTS.NEW_CLIENT.EDIT_TITLE' : 'CLIENTS.NEW_CLIENT.TITLE')
+              | translate
+          }}
         </h1>
         <p class="text-sky-100 mt-1 opacity-90">
           {{ 'CLIENTS.NEW_CLIENT.SUBTITLE' | translate }}
@@ -163,8 +166,12 @@
             <i class="fa-regular fa-floppy-disk text-lg"></i>
             <span>{{
               (isSubmitting()
-                ? 'CLIENTS.NEW_CLIENT.BUTTONS.CREATING'
-                : 'CLIENTS.NEW_CLIENT.BUTTONS.CREATE'
+                ? isEditMode()
+                  ? 'CLIENTS.NEW_CLIENT.BUTTONS.UPDATING'
+                  : 'CLIENTS.NEW_CLIENT.BUTTONS.CREATING'
+                : isEditMode()
+                  ? 'CLIENTS.NEW_CLIENT.BUTTONS.UPDATE'
+                  : 'CLIENTS.NEW_CLIENT.BUTTONS.CREATE'
               ) | translate
             }}</span>
           </button>
@@ -208,7 +215,7 @@
       </div>
 
       <!-- Recent Clients Preview -->
-      <div class="bg-white rounded-2xl shadow-soft border border-slate-100 p-6">
+      <!-- <div class="bg-white rounded-2xl shadow-soft border border-slate-100 p-6">
         <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
           <i class="fa-solid fa-history text-primary"></i>
           {{ 'CLIENTS.NEW_CLIENT.SECTIONS.RECENT_CLIENTS' | translate }}
@@ -241,7 +248,7 @@
             </div>
           </div>
         </div>
-      </div>
+      </div> -->
     </div>
   </div>
 </div>

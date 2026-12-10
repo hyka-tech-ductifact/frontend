@@ -29,6 +29,9 @@ export class ClientWebComponent {
   /** Emitted with the client id when the user requests deletion of a client. */
   readonly deleteClient = output<string>();
 
+  /** Emitted with the client id when the user requests to edit a client. */
+  readonly editClient = output<string>();
+
   /** Emitted with the client id when the user requests to view client details. */
   readonly viewDetails = output<string>();
 
@@ -47,6 +50,15 @@ export class ClientWebComponent {
    */
   protected onDelete(id: string): void {
     this.deleteClient.emit(id);
+  }
+
+  /**
+   * Forwards the edit action to the parent component.
+   * @param {string} id - The unique identifier of the client to edit.
+   * @returns {void}
+   */
+  protected onEdit(id: string): void {
+    this.editClient.emit(id);
   }
 
   /**

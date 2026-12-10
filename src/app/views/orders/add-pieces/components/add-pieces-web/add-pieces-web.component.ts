@@ -6,7 +6,10 @@ import type {
   CatalogPart,
   DimensionChange,
   DimensionValues,
+  PieceSortId,
+  PieceTypeFilter,
 } from '../../../../../core/services/order-pieces.service';
+import { PiecesFilterSortComponent } from '../pieces-filter-sort/pieces-filter-sort.component';
 
 /**
  * Web presentation component of the "Add pieces" view, mirroring the
@@ -14,7 +17,7 @@ import type {
  */
 @Component({
   selector: 'app-add-pieces-web',
-  imports: [TranslatePipe, DecimalPipe],
+  imports: [TranslatePipe, DecimalPipe, PiecesFilterSortComponent],
   templateUrl: './add-pieces-web.component.html',
   styleUrl: './add-pieces-web.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,6 +28,15 @@ export class AddPiecesWebComponent {
 
   /** Text currently typed in the search box. */
   readonly searchTerm = input('');
+
+  /** Origin filter currently applied. */
+  readonly typeFilter = input<PieceTypeFilter>('all');
+
+  /** Whether archived pieces are currently included. */
+  readonly includeArchived = input(false);
+
+  /** Sort option currently applied. */
+  readonly sortId = input<PieceSortId>('default');
 
   /** Whether more catalog parts can be revealed. */
   readonly canLoadMore = input(false);
@@ -61,6 +73,15 @@ export class AddPiecesWebComponent {
 
   /** Emitted with the typed text when the search changes. */
   readonly searchChange = output<string>();
+
+  /** Emitted with the selected origin filter. */
+  readonly typeFilterChange = output<PieceTypeFilter>();
+
+  /** Emitted when the user toggles the archived pieces. */
+  readonly includeArchivedToggle = output<void>();
+
+  /** Emitted with the selected sort option. */
+  readonly sortChange = output<PieceSortId>();
 
   /** Emitted when the user asks for more catalog parts. */
   readonly loadMore = output<void>();

@@ -2,7 +2,7 @@
   <ion-header class="ion-no-border">
     <ion-toolbar class="new-client-header-toolbar">
       <div
-        class="bg-gradient-to-br from-[#0c4a6e] to-[#0284c7] pt-12 pb-8 px-6 rounded-b-[2rem] shadow-lg text-white"
+        class="mobile-blue-header bg-gradient-to-br from-[#0c4a6e] to-[#0284c7] pt-12 pb-8 px-6 rounded-b-[2rem] shadow-lg text-white"
       >
         <div class="flex items-center mb-2">
           <button
@@ -14,7 +14,10 @@
           </button>
           <div class="flex flex-col">
             <h1 class="text-2xl font-bold tracking-tight">
-              {{ 'CLIENTS.NEW_CLIENT.TITLE' | translate }}
+              {{
+                (isEditMode() ? 'CLIENTS.NEW_CLIENT.EDIT_TITLE' : 'CLIENTS.NEW_CLIENT.TITLE')
+                  | translate
+              }}
             </h1>
           </div>
         </div>
@@ -131,8 +134,12 @@
           <i class="fa-regular fa-floppy-disk text-lg"></i>
           <span>{{
             (isSubmitting()
-              ? 'CLIENTS.NEW_CLIENT.BUTTONS.CREATING'
-              : 'CLIENTS.NEW_CLIENT.BUTTONS.CREATE'
+              ? isEditMode()
+                ? 'CLIENTS.NEW_CLIENT.BUTTONS.UPDATING'
+                : 'CLIENTS.NEW_CLIENT.BUTTONS.CREATING'
+              : isEditMode()
+                ? 'CLIENTS.NEW_CLIENT.BUTTONS.UPDATE'
+                : 'CLIENTS.NEW_CLIENT.BUTTONS.CREATE'
             ) | translate
           }}</span>
         </button>

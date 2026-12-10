@@ -4,14 +4,7 @@ export interface Client {
   name: string;
   phone?: string;
   email?: string;
-  // TODO(api): `address` and `type` are not part of `ClientResponse`; confirm with backend before reading them.
-  address?: string;
-  type?: string;
   description?: string;
-  user_id: string;
-  // TODO(api): `created_at`/`updated_at` are not part of `ClientResponse`; confirm with backend before reading them.
-  created_at?: string;
-  updated_at?: string;
 }
 
 export interface PaginatedClientsResponse {

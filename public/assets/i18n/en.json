@@ -98,6 +98,8 @@
   "CLIENTS": {
     "DASHBOARD": {
       "TITLE": "My Clients",
+      "EDIT_CLIENT": "Edit",
+      "DELETE_CLIENT": "Delete",
       "REGISTERED_COUNT": "{{count}} registered clients",
       "NEW_CLIENT": "New Client",
       "ROLE_ADMIN": "Administrator",
@@ -114,6 +116,7 @@
     },
     "NEW_CLIENT": {
       "TITLE": "New Client",
+      "EDIT_TITLE": "Edit Client",
       "SUBTITLE": "Complete the client information",
       "SECTIONS": {
         "CLIENT_INFO": "Client Information",
@@ -145,7 +148,16 @@
       "BUTTONS": {
         "CREATE": "Create Client",
         "CREATING": "Creating...",
+        "UPDATE": "Update Client",
+        "UPDATING": "Updating...",
         "CANCEL": "Cancel"
+      },
+      "FEEDBACK": {
+        "CREATE_SUCCESS": "Client created successfully",
+        "CREATE_ERROR": "Could not create the client",
+        "UPDATE_SUCCESS": "Client updated successfully",
+        "UPDATE_ERROR": "Could not update the client",
+        "LOAD_ERROR": "Could not load the client"
       },
       "INFO_NOTES": {
         "REQUIRED_FIELDS": "Fields marked with * are required",
@@ -188,6 +200,7 @@
       },
       "CARD": {
         "TOTAL_METERS": "Total meters ordered",
+        "EDIT_PROJECT": "Edit",
         "CHANGE_TO_IN_PROGRESS": "Change to: In Progress",
         "CHANGE_TO_COMPLETED": "Change to: Completed",
         "VIEW_DETAILS": "View Details"
@@ -207,6 +220,7 @@
     },
     "NEW_PROJECT": {
       "TITLE": "New Project",
+      "EDIT_TITLE": "Edit Project",
       "SUBTITLE": "Define the project details",
       "FIELDS": {
         "NAME": "Project Name",
@@ -223,6 +237,8 @@
       "BUTTONS": {
         "CREATE": "Create Project",
         "CREATING": "Creating...",
+        "UPDATE": "Update Project",
+        "UPDATING": "Updating...",
         "CANCEL": "Cancel"
       },
       "SIDEBAR": {
@@ -231,7 +247,9 @@
         "REQUIRED_FIELDS": "Required Fields:"
       },
       "ERRORS": {
-        "CREATE_FAILED": "Could not create the project. Please try again."
+        "CREATE_FAILED": "Could not create the project. Please try again.",
+        "UPDATE_FAILED": "Could not update the project. Please try again.",
+        "LOAD_FAILED": "Could not load the project."
       }
     }
   },
@@ -281,8 +299,8 @@
       "PRIORITY_NORMAL": "Normal",
       "PRIORITY_HIGH": "High",
       "PRIORITY_URGENT": "Urgent",
-      "DESCRIPTION": "Description",
-      "DESCRIPTION_PLACEHOLDER": "Describe the order contents...",
+      "DESCRIPTION": "Important Notes",
+      "DESCRIPTION_PLACEHOLDER": "Add important notes for this order...",
       "CATEGORY": "Category",
       "CATEGORY_DUCTS": "Ducts",
       "CATEGORY_MATERIALS": "Materials",
@@ -315,6 +333,22 @@
       "EXPORT": "Export",
       "FILTER": "Filter",
       "SORT": "Sort",
+      "FILTER_TYPE": "Type",
+      "FILTER_ALL": "All parts",
+      "FILTER_PREDEFINED": "Predefined",
+      "FILTER_CUSTOM": "Custom",
+      "FILTER_ARCHIVED": "Include archived",
+      "SORT_BY": "Sort by",
+      "SORT_DEFAULT": "Default",
+      "SORT_NAME_ASC": "Name (A-Z)",
+      "SORT_NAME_DESC": "Name (Z-A)",
+      "SORT_CREATED_DESC": "Newest first",
+      "SORT_CREATED_ASC": "Oldest first",
+      "SORT_UPDATED_DESC": "Recently updated",
+      "SORT_PREDEFINED_FIRST": "Predefined first",
+      "SORT_ARCHIVED_DESC": "Recently archived",
+      "PIECES_COUNT_ONE": "{{count}} part",
+      "PIECES_COUNT_OTHER": "{{count}} parts",
       "CODE": "Code",
       "LOAD_MORE": "Load more items",
       "LOADING": "Loading...",

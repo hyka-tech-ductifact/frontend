@@ -17,6 +17,15 @@ export const clientRoutes: Routes = [
       () => import('./new-client/new-client.component').then((m) => m.NewClientComponent),
   },
   {
+    path: ':clientId/edit',
+    loadComponent:
+      /**
+       * Lazily loads NewClientComponent for client editing.
+       * @returns {Promise<unknown>} Promise resolving to the NewClientComponent class.
+       */
+      () => import('./new-client/new-client.component').then((m) => m.NewClientComponent),
+  },
+  {
     path: ':clientId/projects/:projectId/order-details/:orderId/pieces/:pieceId/edit',
     loadComponent:
       /**
@@ -67,6 +76,15 @@ export const clientRoutes: Routes = [
     loadComponent:
       /**
        * Lazily loads NewProjectComponent for project creation.
+       * @returns {Promise<unknown>} Promise resolving to the NewProjectComponent class.
+       */
+      () => import('./new-project/new-project.component').then((m) => m.NewProjectComponent),
+  },
+  {
+    path: ':clientId/projects/:projectId/edit',
+    loadComponent:
+      /**
+       * Lazily loads NewProjectComponent for project editing.
        * @returns {Promise<unknown>} Promise resolving to the NewProjectComponent class.
        */
       () => import('./new-project/new-project.component').then((m) => m.NewProjectComponent),

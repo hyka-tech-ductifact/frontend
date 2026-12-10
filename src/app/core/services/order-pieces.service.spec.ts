@@ -104,18 +104,35 @@ describe('OrderPiecesService', () => {
     expect(service.quantity()).toBe(1);
   });
 
-  it('filters the catalog by search term and resets pagination', async () => {
+  it('resets pagination when the search, filter or sort changes', async () => {
     await loadCatalog();
     service.loadMore();
-    service.setSearchTerm('codo');
+    service.setSort('name_asc');
     TestBed.tick();
 
-    expect(service.filteredParts().map((part) => part.name)).toEqual([
-      'Codo 90° Rectangular',
-      'Codo 45° Rectangular',
-      'Codo 90° Circular',
-    ]);
     expect(service.visibleCount()).toBe(5);
+  });
+
+  it('sends only the selected search, filter and sort to the API', () => {
+    service.loadCatalog().subscribe();
+    const unfiltered = http.expectOne(
+      (req) => req.url === `${environment.apiUrl}/piece-definitions`,
+    );
+    expect(unfiltered.request.params.keys().sort()).toEqual(['page', 'page_size']);
+    unfiltered.flush({ data: [], page: 1, page_size: 100, total_items: 0, total_pages: 0 });
+
+    service.setSearchTerm('  codo ');
+    service.setTypeFilter('custom');
+    service.toggleIncludeArchived();
+    service.setSort('name_desc');
+    service.loadCatalog().subscribe();
+    const filtered = http.expectOne((req) => req.url === `${environment.apiUrl}/piece-definitions`);
+    expect(filtered.request.params.get('search')).toBe('codo');
+    expect(filtered.request.params.get('predefined')).toBe('false');
+    expect(filtered.request.params.get('include_archived')).toBe('true');
+    expect(filtered.request.params.get('sort_by')).toBe('name');
+    expect(filtered.request.params.get('sort_order')).toBe('desc');
+    filtered.flush({ data: [], page: 1, page_size: 100, total_items: 0, total_pages: 0 });
   });
 
   it('drafts and removes pieces, keeping the added total up to date', async () => {

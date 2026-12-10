@@ -98,6 +98,8 @@
   "CLIENTS": {
     "DASHBOARD": {
       "TITLE": "Mis Clientes",
+      "EDIT_CLIENT": "Editar",
+      "DELETE_CLIENT": "Eliminar",
       "REGISTERED_COUNT": "{{count}} clientes registrados",
       "NEW_CLIENT": "Nuevo Cliente",
       "ROLE_ADMIN": "Administrador",
@@ -114,6 +116,7 @@
     },
     "NEW_CLIENT": {
       "TITLE": "Nuevo Cliente",
+      "EDIT_TITLE": "Editar Cliente",
       "SUBTITLE": "Completa la información del cliente",
       "SECTIONS": {
         "CLIENT_INFO": "Información del Cliente",
@@ -145,7 +148,16 @@
       "BUTTONS": {
         "CREATE": "Crear Cliente",
         "CREATING": "Creando...",
+        "UPDATE": "Actualizar Cliente",
+        "UPDATING": "Actualizando...",
         "CANCEL": "Cancelar"
+      },
+      "FEEDBACK": {
+        "CREATE_SUCCESS": "Cliente creado correctamente",
+        "CREATE_ERROR": "No se pudo crear el cliente",
+        "UPDATE_SUCCESS": "Cliente actualizado correctamente",
+        "UPDATE_ERROR": "No se pudo actualizar el cliente",
+        "LOAD_ERROR": "No se pudo cargar el cliente"
       },
       "INFO_NOTES": {
         "REQUIRED_FIELDS": "Los campos marcados con * son obligatorios",
@@ -188,6 +200,7 @@
       },
       "CARD": {
         "TOTAL_METERS": "Total metros pedidos",
+        "EDIT_PROJECT": "Editar",
         "CHANGE_TO_IN_PROGRESS": "Cambiar a: En Curso",
         "CHANGE_TO_COMPLETED": "Cambiar a: Terminado",
         "VIEW_DETAILS": "Ver Detalles"
@@ -207,6 +220,7 @@
     },
     "NEW_PROJECT": {
       "TITLE": "Nuevo Proyecto",
+      "EDIT_TITLE": "Editar Proyecto",
       "SUBTITLE": "Define los detalles del proyecto",
       "FIELDS": {
         "NAME": "Nombre del Proyecto",
@@ -223,6 +237,8 @@
       "BUTTONS": {
         "CREATE": "Crear Proyecto",
         "CREATING": "Creando...",
+        "UPDATE": "Actualizar Proyecto",
+        "UPDATING": "Actualizando...",
         "CANCEL": "Cancelar"
       },
       "SIDEBAR": {
@@ -231,7 +247,9 @@
         "REQUIRED_FIELDS": "Campos Requeridos:"
       },
       "ERRORS": {
-        "CREATE_FAILED": "No se pudo crear el proyecto. Inténtalo de nuevo."
+        "CREATE_FAILED": "No se pudo crear el proyecto. Inténtalo de nuevo.",
+        "UPDATE_FAILED": "No se pudo actualizar el proyecto. Inténtalo de nuevo.",
+        "LOAD_FAILED": "No se pudo cargar el proyecto."
       }
     }
   },
@@ -281,8 +299,8 @@
       "PRIORITY_NORMAL": "Normal",
       "PRIORITY_HIGH": "Alta",
       "PRIORITY_URGENT": "Urgente",
-      "DESCRIPTION": "Descripción",
-      "DESCRIPTION_PLACEHOLDER": "Describe el contenido del pedido...",
+      "DESCRIPTION": "Notas Importantes",
+      "DESCRIPTION_PLACEHOLDER": "Añade notas importantes para este pedido...",
       "CATEGORY": "Categoría",
       "CATEGORY_DUCTS": "Conductos",
       "CATEGORY_MATERIALS": "Materiales",
@@ -315,6 +333,22 @@
       "EXPORT": "Exportar",
       "FILTER": "Filtrar",
       "SORT": "Ordenar",
+      "FILTER_TYPE": "Tipo",
+      "FILTER_ALL": "Todas las piezas",
+      "FILTER_PREDEFINED": "Predefinidas",
+      "FILTER_CUSTOM": "Personalizadas",
+      "FILTER_ARCHIVED": "Incluir archivadas",
+      "SORT_BY": "Ordenar por",
+      "SORT_DEFAULT": "Predeterminado",
+      "SORT_NAME_ASC": "Nombre (A-Z)",
+      "SORT_NAME_DESC": "Nombre (Z-A)",
+      "SORT_CREATED_DESC": "Más recientes",
+      "SORT_CREATED_ASC": "Más antiguas",
+      "SORT_UPDATED_DESC": "Actualizadas recientemente",
+      "SORT_PREDEFINED_FIRST": "Predefinidas primero",
+      "SORT_ARCHIVED_DESC": "Archivadas recientemente",
+      "PIECES_COUNT_ONE": "{{count}} pieza",
+      "PIECES_COUNT_OTHER": "{{count}} piezas",
       "CODE": "Código",
       "LOAD_MORE": "Cargar más elementos",
       "LOADING": "Cargando...",

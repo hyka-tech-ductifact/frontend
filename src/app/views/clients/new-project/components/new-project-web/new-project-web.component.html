@@ -1,5 +1,5 @@
 <header
-  class="px-8 py-6 text-white"
+  class="view-header text-white"
   style="background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 50%, #38bdf8 100%)"
 >
   <div class="flex items-center justify-between">
@@ -13,7 +13,10 @@
       </button>
       <div>
         <h1 class="text-3xl font-bold tracking-tight">
-          {{ 'CLIENTS.NEW_PROJECT.TITLE' | translate }}
+          {{
+            (isEditMode() ? 'CLIENTS.NEW_PROJECT.EDIT_TITLE' : 'CLIENTS.NEW_PROJECT.TITLE')
+              | translate
+          }}
         </h1>
         <p class="text-sky-100 mt-1 opacity-90">
           {{ 'CLIENTS.NEW_PROJECT.SUBTITLE' | translate }}
@@ -119,8 +122,12 @@
           <i class="fa-regular fa-floppy-disk text-lg"></i>
           <span>{{
             (isSubmitting()
-              ? 'CLIENTS.NEW_PROJECT.BUTTONS.CREATING'
-              : 'CLIENTS.NEW_PROJECT.BUTTONS.CREATE'
+              ? isEditMode()
+                ? 'CLIENTS.NEW_PROJECT.BUTTONS.UPDATING'
+                : 'CLIENTS.NEW_PROJECT.BUTTONS.CREATING'
+              : isEditMode()
+                ? 'CLIENTS.NEW_PROJECT.BUTTONS.UPDATE'
+                : 'CLIENTS.NEW_PROJECT.BUTTONS.CREATE'
             ) | translate
           }}</span>
         </button>

@@ -1,6 +1,6 @@
 <div class="flex flex-col h-full overflow-hidden bg-slate-50">
   <!-- Top Header (Fixed) -->
-  <header class="gradient-header py-6 px-8 shadow-lg flex-shrink-0">
+  <header class="view-header gradient-header shadow-lg flex-shrink-0">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-6">
         <button
@@ -121,19 +121,16 @@
       <aside class="lg:col-span-4">
         <div class="lg:sticky lg:top-0 space-y-6">
           <section class="bg-white rounded-2xl p-6 shadow-card border border-sky-100">
-            <h2 class="text-xl font-bold text-gray-900 mb-3">
-              {{ 'ORDERS.WEB.DESCRIPTION_TITLE' | translate }}
-            </h2>
-            <p class="text-slate-600 text-base leading-relaxed">{{ order()?.description }}</p>
-          </section>
-
-          <section class="bg-white rounded-2xl p-6 shadow-card border border-sky-100">
             <div class="flex justify-between items-center mb-3">
               <h2 class="text-xl font-bold text-gray-900">
                 {{ 'ORDERS.WEB.NOTES_TITLE' | translate }}
               </h2>
             </div>
-            <p class="text-slate-400 text-base italic">{{ 'ORDERS.WEB.NO_NOTES' | translate }}</p>
+            @if (order()?.description?.trim()) {
+              <p class="text-slate-600 text-base leading-relaxed">{{ order()?.description }}</p>
+            } @else {
+              <p class="text-slate-400 text-base italic">{{ 'ORDERS.WEB.NO_NOTES' | translate }}</p>
+            }
           </section>
 
           <section class="bg-white rounded-2xl p-6 shadow-card border border-sky-100">

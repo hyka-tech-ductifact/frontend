@@ -3,9 +3,10 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import type { Client } from '../../../core/models/client.model';
-import type { CreateProjectDto } from '../../../core/models/project.model';
+import type { CreateProjectDto, UpdateProjectDto } from '../../../core/models/project.model';
 import { DeviceService } from '../../../core/services/device.service';
 import { ClientProjectsService } from '../../../core/services/client-projects.service';
+import { ClientsService } from '../../../core/services/clients.service';
 import { NewProjectMobileComponent } from './components/new-project-mobile/new-project-mobile.component';
 import { NewProjectWebComponent } from './components/new-project-web/new-project-web.component';
 
@@ -26,12 +27,19 @@ export class NewProjectComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly clientProjectsService = inject(ClientProjectsService);
+  private readonly clientsService = inject(ClientsService);
 
   /** Service used to determine whether the app is running on a mobile device. */
   protected readonly deviceService = inject(DeviceService);
 
   /** Identifier of the client the new project is created for, read from the route. */
   private readonly clientId = this.route.snapshot.paramMap.get('clientId') ?? '';
+
+  /** Identifier of the project in edit mode, read from the route. */
+  private readonly projectId = this.route.snapshot.paramMap.get('projectId') ?? '';
+
+  /** Whether the form is updating an existing project. */
+  readonly isEditMode = signal(Boolean(this.projectId));
 
   /** Client resolved for the current route, used to display context in the form. */
   protected readonly client = signal<Client | null>(null);
@@ -52,12 +60,36 @@ export class NewProjectComponent implements OnInit {
   });
 
   /**
-   * Loads the owning client so its name/phone can be shown alongside the form.
+   * Resolves the owning client (cached list first, API fallback) so its name/phone
+   * can be shown alongside the form.
    * @returns {void}
    */
   ngOnInit(): void {
-    this.clientProjectsService.getClientById(this.clientId).subscribe((client) => {
+    this.clientsService.getClientById(this.clientId).subscribe((client) => {
       this.client.set(client);
+    });
+    if (this.isEditMode()) {
+      void this.loadProject();
+    }
+  }
+
+  /**
+   * Loads the selected project and pre-fills every available web form field.
+   * @returns {Promise<void>}
+   */
+  private async loadProject(): Promise<void> {
+    const project = await firstValueFrom(this.clientProjectsService.getProjectById(this.projectId));
+    if (!project) {
+      this.errorMessage.set('CLIENTS.NEW_PROJECT.ERRORS.LOAD_FAILED');
+      return;
+    }
+
+    this.projectForm.patchValue({
+      name: project.name ?? '',
+      address: project.address ?? '',
+      managerName: project.managerName ?? '',
+      phone: project.phone ?? '',
+      description: project.description ?? '',
     });
   }
 
@@ -77,12 +109,23 @@ export class NewProjectComponent implements OnInit {
     const payload = this.projectForm.getRawValue() as CreateProjectDto;
 
     try {
-      await firstValueFrom(this.clientProjectsService.createProject(this.clientId, payload));
+      if (this.isEditMode()) {
+        await firstValueFrom(
+          this.clientProjectsService.updateProject(this.projectId, payload as UpdateProjectDto),
+        );
+        this.errorMessage.set(null);
+      } else {
+        await firstValueFrom(this.clientProjectsService.createProject(this.clientId, payload));
+      }
       this.isSubmitting.set(false);
       this.navigateToProjects();
     } catch {
       this.isSubmitting.set(false);
-      this.errorMessage.set('CLIENTS.NEW_PROJECT.ERRORS.CREATE_FAILED');
+      this.errorMessage.set(
+        this.isEditMode()
+          ? 'CLIENTS.NEW_PROJECT.ERRORS.UPDATE_FAILED'
+          : 'CLIENTS.NEW_PROJECT.ERRORS.CREATE_FAILED',
+      );
     }
   }
 

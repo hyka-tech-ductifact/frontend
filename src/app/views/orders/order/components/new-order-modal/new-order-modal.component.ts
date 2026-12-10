@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   IonButton,
@@ -15,6 +15,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 export interface NewOrderModalResult {
   code: string;
   description: string;
+  priority: 'normal' | 'alta' | 'urgente';
+  deliveryDate?: string;
 }
 
 /**
@@ -44,8 +46,40 @@ export class NewOrderModalComponent {
   /** Reactive form backing the modal fields. */
   protected readonly orderForm = this.formBuilder.nonNullable.group({
     code: ['', Validators.required],
-    description: ['', Validators.required],
+    description: [''],
+    priority: ['normal' as NewOrderModalResult['priority']],
+    deliveryDate: [''],
   });
+
+  protected readonly priorityMenuOpen = signal(false);
+  protected readonly priorityLabel = signal<
+    'ORDERS.FORM.PRIORITY_NORMAL' | 'ORDERS.FORM.PRIORITY_HIGH' | 'ORDERS.FORM.PRIORITY_URGENT'
+  >('ORDERS.FORM.PRIORITY_NORMAL');
+
+  /**
+   * Toggles the priority selection menu.
+   * @returns {void}
+   */
+  protected togglePriorityMenu(): void {
+    this.priorityMenuOpen.update((open) => !open);
+  }
+
+  /**
+   * Selects an order priority and closes the priority menu.
+   * @param {NewOrderModalResult['priority']} priority - Priority to assign.
+   * @returns {void}
+   */
+  protected selectPriority(priority: NewOrderModalResult['priority']): void {
+    this.orderForm.controls.priority.setValue(priority);
+    this.priorityLabel.set(
+      priority === 'alta'
+        ? 'ORDERS.FORM.PRIORITY_HIGH'
+        : priority === 'urgente'
+          ? 'ORDERS.FORM.PRIORITY_URGENT'
+          : 'ORDERS.FORM.PRIORITY_NORMAL',
+    );
+    this.priorityMenuOpen.set(false);
+  }
 
   /**
    * Closes the modal, optionally returning the created order data.
@@ -66,7 +100,15 @@ export class NewOrderModalComponent {
       this.orderForm.markAllAsTouched();
       return;
     }
-    const { code, description } = this.orderForm.getRawValue();
-    void this.dismissModal({ code: code.trim(), description: description.trim() }, 'confirm');
+    const { code, description, priority, deliveryDate } = this.orderForm.getRawValue();
+    void this.dismissModal(
+      {
+        code: code.trim(),
+        description: description.trim(),
+        priority,
+        deliveryDate: deliveryDate || undefined,
+      },
+      'confirm',
+    );
   }
 }

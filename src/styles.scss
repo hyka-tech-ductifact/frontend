@@ -27,13 +27,31 @@
   background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 50%, #38bdf8 100%);
 }
 
+.mobile-blue-header {
+  height: 17.1875rem;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.view-header {
+  height: 9rem;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 2rem;
+}
+
+.view-header > div {
+  width: 100%;
+}
+
 /* Centered card-style Ionic modal (opened with `cssClass: 'new-order-modal'`). */
 
 ion-modal.new-order-modal {
   --width: calc(100% - 2rem);
   --max-width: 28rem;
-  --height: 30rem;
-  --max-height: 90%;
+  --height: min(36rem, calc(100dvh - 2rem));
+  --max-height: calc(100dvh - 2rem);
   --border-radius: 1.5rem;
   --backdrop-opacity: 0.6;
 }

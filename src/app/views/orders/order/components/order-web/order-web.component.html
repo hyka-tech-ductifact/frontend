@@ -1,6 +1,6 @@
 <div class="flex flex-col h-full overflow-hidden bg-slate-50">
   <!-- Header Section -->
-  <header class="gradient-header px-8 py-6 flex-shrink-0">
+  <header class="view-header gradient-header flex-shrink-0">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-4">
         <button
@@ -291,6 +291,40 @@
             </div>
           </div>
 
+          <!-- Delivery Date Field -->
+          <div class="space-y-3">
+            <label for="delivery-date" class="block text-sm font-semibold text-slate-700">
+              {{ 'ORDERS.FORM.DELIVERY_DATE' | translate }}
+            </label>
+            <div class="relative input-focus-ring rounded-xl transition-all duration-200">
+              <input
+                type="date"
+                id="delivery-date"
+                formControlName="deliveryDate"
+                class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:border-sky-400 focus:bg-white block p-4 outline-none transition-all font-medium"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Important Notes Field -->
+        <div class="space-y-3">
+          <label for="order-desc" class="block text-sm font-semibold text-slate-700">
+            {{ 'ORDERS.FORM.DESCRIPTION' | translate }}
+          </label>
+          <div class="relative input-focus-ring rounded-xl transition-all duration-200">
+            <textarea
+              id="order-desc"
+              rows="4"
+              formControlName="description"
+              [placeholder]="'ORDERS.FORM.DESCRIPTION_PLACEHOLDER' | translate"
+              class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:border-sky-400 focus:bg-white block p-4 outline-none resize-none transition-all font-medium placeholder-slate-400"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Additional Info Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Priority Field -->
           <div class="space-y-3">
             <label for="order-priority" class="block text-sm font-semibold text-slate-700">
@@ -306,60 +340,6 @@
                 <option value="alta">{{ 'ORDERS.FORM.PRIORITY_HIGH' | translate }}</option>
                 <option value="urgente">{{ 'ORDERS.FORM.PRIORITY_URGENT' | translate }}</option>
               </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- Description Field -->
-        <div class="space-y-3">
-          <label for="order-desc" class="block text-sm font-semibold text-slate-700">
-            {{ 'ORDERS.FORM.DESCRIPTION' | translate }} <span class="text-rose-500">*</span>
-          </label>
-          <div class="relative input-focus-ring rounded-xl transition-all duration-200">
-            <textarea
-              id="order-desc"
-              rows="4"
-              formControlName="description"
-              [placeholder]="'ORDERS.FORM.DESCRIPTION_PLACEHOLDER' | translate"
-              class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:border-sky-400 focus:bg-white block p-4 outline-none resize-none transition-all font-medium placeholder-slate-400"
-            ></textarea>
-          </div>
-        </div>
-
-        <!-- Additional Info Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Category Field -->
-          <div class="space-y-3">
-            <label for="order-category" class="block text-sm font-semibold text-slate-700">
-              {{ 'ORDERS.FORM.CATEGORY' | translate }}
-            </label>
-            <div class="relative input-focus-ring rounded-xl transition-all duration-200">
-              <select
-                id="order-category"
-                formControlName="category"
-                class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:border-sky-400 focus:bg-white block p-4 outline-none transition-all font-medium"
-              >
-                <option value="conductos">{{ 'ORDERS.FORM.CATEGORY_DUCTS' | translate }}</option>
-                <option value="materiales">
-                  {{ 'ORDERS.FORM.CATEGORY_MATERIALS' | translate }}
-                </option>
-                <option value="herramientas">{{ 'ORDERS.FORM.CATEGORY_TOOLS' | translate }}</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Delivery Date Field -->
-          <div class="space-y-3">
-            <label for="delivery-date" class="block text-sm font-semibold text-slate-700">
-              {{ 'ORDERS.FORM.DELIVERY_DATE' | translate }}
-            </label>
-            <div class="relative input-focus-ring rounded-xl transition-all duration-200">
-              <input
-                type="date"
-                id="delivery-date"
-                formControlName="deliveryDate"
-                class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:border-sky-400 focus:bg-white block p-4 outline-none transition-all font-medium"
-              />
             </div>
           </div>
         </div>

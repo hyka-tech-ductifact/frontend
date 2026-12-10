@@ -60,6 +60,15 @@ export class ClientMainComponent implements OnInit {
   }
 
   /**
+   * Handles the edit-client event emitted by a child component.
+   * @param {string} id - The unique identifier of the client to edit.
+   * @returns {void}
+   */
+  onEditClient(id: string): void {
+    void this.router.navigate(['/client', id, 'edit']);
+  }
+
+  /**
    * Handles the view-details event emitted by a child component.
    * Navigates to the selected client's projects page.
    * @param {string} id - The unique identifier of the client to view.

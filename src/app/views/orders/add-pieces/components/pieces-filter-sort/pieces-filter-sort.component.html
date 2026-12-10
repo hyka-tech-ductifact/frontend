@@ -1,0 +1,92 @@
+@if (openMenu()) {
+  <!-- Transparent layer that closes the menu when tapping outside of it -->
+  <div class="menu-backdrop" (click)="closeMenu()"></div>
+}
+
+<div class="menu-anchor" [class.menu-anchor-relative]="!compact()">
+  <button
+    type="button"
+    class="toolbar-btn"
+    [class.toolbar-btn-active]="openMenu() === 'filter'"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="openMenu() === 'filter'"
+    (click)="toggleMenu('filter')"
+  >
+    <i class="fa-solid fa-filter"></i>
+    <span>{{ 'ORDERS.ADD_PIECES.FILTER' | translate }}</span>
+  </button>
+
+  @if (openMenu() === 'filter') {
+    <div class="menu-panel" [class.menu-panel-compact]="compact()" role="menu">
+      @if (!compact()) {
+        <p class="menu-label">{{ 'ORDERS.ADD_PIECES.FILTER_TYPE' | translate }}</p>
+      }
+      @for (option of typeFilterOptions; track option.id) {
+        <button
+          type="button"
+          role="menuitemradio"
+          class="menu-item"
+          [class.menu-item-active]="typeFilter() === option.id"
+          [attr.aria-checked]="typeFilter() === option.id"
+          (click)="selectType(option.id)"
+        >
+          <span>{{ option.labelKey | translate }}</span>
+          @if (typeFilter() === option.id) {
+            <i class="fa-solid fa-check menu-check"></i>
+          }
+        </button>
+      }
+      <div class="menu-divider"></div>
+      <button
+        type="button"
+        role="menuitemcheckbox"
+        class="menu-item"
+        [class.menu-item-active]="includeArchived()"
+        [attr.aria-checked]="includeArchived()"
+        (click)="toggleArchived()"
+      >
+        <span>{{ 'ORDERS.ADD_PIECES.FILTER_ARCHIVED' | translate }}</span>
+        @if (includeArchived()) {
+          <i class="fa-solid fa-check menu-check"></i>
+        }
+      </button>
+    </div>
+  }
+</div>
+
+<div class="menu-anchor" [class.menu-anchor-relative]="!compact()">
+  <button
+    type="button"
+    class="toolbar-btn"
+    [class.toolbar-btn-active]="openMenu() === 'sort'"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="openMenu() === 'sort'"
+    (click)="toggleMenu('sort')"
+  >
+    <i class="fa-solid fa-sort"></i>
+    <span>{{ 'ORDERS.ADD_PIECES.SORT' | translate }}</span>
+  </button>
+
+  @if (openMenu() === 'sort') {
+    <div class="menu-panel" [class.menu-panel-compact]="compact()" role="menu">
+      @if (!compact()) {
+        <p class="menu-label">{{ 'ORDERS.ADD_PIECES.SORT_BY' | translate }}</p>
+      }
+      @for (option of sortOptions; track option.id) {
+        <button
+          type="button"
+          role="menuitemradio"
+          class="menu-item"
+          [class.menu-item-active]="sortId() === option.id"
+          [attr.aria-checked]="sortId() === option.id"
+          (click)="selectSort(option.id)"
+        >
+          <span>{{ option.labelKey | translate }}</span>
+          @if (sortId() === option.id) {
+            <i class="fa-solid fa-check menu-check"></i>
+          }
+        </button>
+      }
+    </div>
+  }
+</div>
