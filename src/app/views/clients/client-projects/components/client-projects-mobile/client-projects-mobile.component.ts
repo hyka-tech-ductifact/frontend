@@ -41,6 +41,9 @@ export class ClientProjectsMobileComponent {
   /** Emitted with the project id when the user confirms a project deletion. */
   readonly deleteProject = output<string>();
 
+  /** Emitted with the project id when the user requests to edit a project. */
+  readonly editProject = output<string>();
+
   /** Project currently targeted by the delete confirmation modal, if any. */
   private readonly projectPendingDelete = signal<Project | null>(null);
 
@@ -86,6 +89,15 @@ export class ClientProjectsMobileComponent {
    */
   protected onViewOrders(project: Project): void {
     this.viewOrders.emit(project.id);
+  }
+
+  /**
+   * Forwards the edit action to the smart parent.
+   * @param {Project} project - Project to edit.
+   * @returns {void}
+   */
+  protected onEdit(project: Project): void {
+    this.editProject.emit(project.id);
   }
 
   /**

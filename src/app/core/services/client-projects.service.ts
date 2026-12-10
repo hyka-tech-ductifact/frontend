@@ -2,7 +2,12 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import type { CreateProjectDto, Project, ProjectStatus } from '../models/project.model';
+import type {
+  CreateProjectDto,
+  Project,
+  ProjectStatus,
+  UpdateProjectDto,
+} from '../models/project.model';
 
 /** Shape of a single project as returned by the API (`ProjectResponse`). */
 interface ProjectApiResponse {
@@ -143,6 +148,55 @@ export class ClientProjectsService {
         map((response) => mapProjectResponse(response)),
         tap((project) => {
           this.projects.update((projects) => [...projects, project]);
+        }),
+      );
+  }
+
+  /**
+   * Resolves a project from the currently loaded project list or fetches it from
+   * `GET /projects/{project_id}` for direct/edit URL loads.
+   * @param {string} projectId - Unique project identifier.
+   * @returns {Observable<Project | null>} Stream emitting the project or null on failure.
+   */
+  getProjectById(projectId: string): Observable<Project | null> {
+    const cached = this.projects().find((project) => project.id === projectId);
+    if (cached) return of(cached);
+
+    return this.http
+      .get<ProjectApiResponse>(`${environment.apiUrl}/projects/${projectId}`)
+      .pipe(
+        map((response) => mapProjectResponse(response)),
+        catchError(() => of(null)),
+      );
+  }
+
+  /**
+   * Updates a project through `PUT /projects/{project_id}` and refreshes the
+   * cached project list on success.
+   * @param {string} projectId - Unique project identifier.
+   * @param {UpdateProjectDto} payload - The project fields to update.
+   * @returns {Observable<Project>} Stream emitting the updated project.
+   */
+  updateProject(projectId: string, payload: UpdateProjectDto): Observable<Project> {
+    const body = {
+      name: payload.name,
+      address: payload.address,
+      manager_name: payload.managerName,
+      phone: payload.phone,
+      description: payload.description,
+    };
+
+    return this.http
+      .put<ProjectApiResponse>(`${environment.apiUrl}/projects/${projectId}`, body)
+      .pipe(
+        map((response) => {
+          const previous = this.projects().find((project) => project.id === projectId);
+          return mapProjectResponse(response, previous);
+        }),
+        tap((project) => {
+          this.projects.update((projects) =>
+            projects.map((current) => (current.id === projectId ? project : current)),
+          );
         }),
       );
   }

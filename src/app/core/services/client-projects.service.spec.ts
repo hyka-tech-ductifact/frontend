@@ -62,6 +62,49 @@ describe('ClientProjectsService', () => {
     expect(service.error()).not.toBeNull();
   });
 
+  it('updates a project and refreshes the cached list', async () => {
+    service.projects.set([
+      {
+        id: 'project-id',
+        clientId: 'client-id',
+        name: 'Old Name',
+        status: 'not_started',
+        totalSquareMeters: 0,
+      },
+    ]);
+
+    const result = firstValueFrom(
+      service.updateProject('project-id', {
+        name: 'New Name',
+        address: 'Main Street',
+        managerName: 'Alex',
+        phone: '+34 600',
+        description: 'Updated scope',
+      }),
+    );
+    const request = http.expectOne(`${environment.apiUrl}/projects/project-id`);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({
+      name: 'New Name',
+      address: 'Main Street',
+      manager_name: 'Alex',
+      phone: '+34 600',
+      description: 'Updated scope',
+    });
+    request.flush({
+      id: 'project-id',
+      client_id: 'client-id',
+      name: 'New Name',
+      address: 'Main Street',
+      manager_name: 'Alex',
+      phone: '+34 600',
+      description: 'Updated scope',
+    });
+
+    expect(await result).toMatchObject({ name: 'New Name', address: 'Main Street' });
+    expect(service.projects()[0]).toMatchObject({ name: 'New Name', managerName: 'Alex' });
+  });
+
   it('deletes a project with cascade and removes it from the list', async () => {
     service.projects.set([
       {

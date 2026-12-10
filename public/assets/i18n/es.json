@@ -200,6 +200,7 @@
       },
       "CARD": {
         "TOTAL_METERS": "Total metros pedidos",
+        "EDIT_PROJECT": "Editar",
         "CHANGE_TO_IN_PROGRESS": "Cambiar a: En Curso",
         "CHANGE_TO_COMPLETED": "Cambiar a: Terminado",
         "VIEW_DETAILS": "Ver Detalles"
@@ -219,6 +220,7 @@
     },
     "NEW_PROJECT": {
       "TITLE": "Nuevo Proyecto",
+      "EDIT_TITLE": "Editar Proyecto",
       "SUBTITLE": "Define los detalles del proyecto",
       "FIELDS": {
         "NAME": "Nombre del Proyecto",
@@ -235,6 +237,8 @@
       "BUTTONS": {
         "CREATE": "Crear Proyecto",
         "CREATING": "Creando...",
+        "UPDATE": "Actualizar Proyecto",
+        "UPDATING": "Actualizando...",
         "CANCEL": "Cancelar"
       },
       "SIDEBAR": {
@@ -243,7 +247,9 @@
         "REQUIRED_FIELDS": "Campos Requeridos:"
       },
       "ERRORS": {
-        "CREATE_FAILED": "No se pudo crear el proyecto. Inténtalo de nuevo."
+        "CREATE_FAILED": "No se pudo crear el proyecto. Inténtalo de nuevo.",
+        "UPDATE_FAILED": "No se pudo actualizar el proyecto. Inténtalo de nuevo.",
+        "LOAD_FAILED": "No se pudo cargar el proyecto."
       }
     }
   },

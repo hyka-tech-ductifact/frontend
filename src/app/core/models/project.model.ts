@@ -29,3 +29,5 @@ export interface CreateProjectDto {
   phone?: string;
   description?: string;
 }
+
+export type UpdateProjectDto = Partial<CreateProjectDto>;

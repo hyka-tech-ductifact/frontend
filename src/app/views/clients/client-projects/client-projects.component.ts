@@ -67,6 +67,21 @@ export class ClientProjectsComponent implements OnInit {
   }
 
   /**
+   * Handles the edit-project event emitted by a web child component.
+   * @param {string} projectId - Unique identifier of the project to edit.
+   * @returns {void}
+   */
+  protected onEditProject(projectId: string): void {
+    void this.router.navigate([
+      '/client',
+      this.clientId,
+      'projects',
+      projectId,
+      'edit',
+    ]);
+  }
+
+  /**
    * Handles the advance-status event emitted by a child component.
    * @param {string} projectId - Unique identifier of the project to advance.
    * @returns {void}

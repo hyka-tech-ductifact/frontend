@@ -68,6 +68,36 @@ ion-header {
     color: #0284c7;
 }
 
+.project-edit-icon-mobile {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 0.75rem;
+    background: transparent;
+    color: #475569;
+    transition: all 0.15s ease-in-out;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+
+    &:hover {
+        background-color: #e2e8f0;
+        color: #1e293b;
+    }
+
+    &:active {
+        transform: scale(0.95);
+        background-color: #e2e8f0;
+        color: #1e293b;
+    }
+}
+
 .btn-delete-mobile {
     /* Sizing & Flex */
     width: 3.5rem;

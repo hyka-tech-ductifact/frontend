@@ -81,6 +81,15 @@ export const clientRoutes: Routes = [
       () => import('./new-project/new-project.component').then((m) => m.NewProjectComponent),
   },
   {
+    path: ':clientId/projects/:projectId/edit',
+    loadComponent:
+      /**
+       * Lazily loads NewProjectComponent for project editing.
+       * @returns {Promise<unknown>} Promise resolving to the NewProjectComponent class.
+       */
+      () => import('./new-project/new-project.component').then((m) => m.NewProjectComponent),
+  },
+  {
     path: ':clientId/projects',
     loadComponent:
       /**

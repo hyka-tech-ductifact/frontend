@@ -200,6 +200,7 @@
       },
       "CARD": {
         "TOTAL_METERS": "Total meters ordered",
+        "EDIT_PROJECT": "Edit",
         "CHANGE_TO_IN_PROGRESS": "Change to: In Progress",
         "CHANGE_TO_COMPLETED": "Change to: Completed",
         "VIEW_DETAILS": "View Details"
@@ -219,6 +220,7 @@
     },
     "NEW_PROJECT": {
       "TITLE": "New Project",
+      "EDIT_TITLE": "Edit Project",
       "SUBTITLE": "Define the project details",
       "FIELDS": {
         "NAME": "Project Name",
@@ -235,6 +237,8 @@
       "BUTTONS": {
         "CREATE": "Create Project",
         "CREATING": "Creating...",
+        "UPDATE": "Update Project",
+        "UPDATING": "Updating...",
         "CANCEL": "Cancel"
       },
       "SIDEBAR": {
@@ -243,7 +247,9 @@
         "REQUIRED_FIELDS": "Required Fields:"
       },
       "ERRORS": {
-        "CREATE_FAILED": "Could not create the project. Please try again."
+        "CREATE_FAILED": "Could not create the project. Please try again.",
+        "UPDATE_FAILED": "Could not update the project. Please try again.",
+        "LOAD_FAILED": "Could not load the project."
       }
     }
   },
