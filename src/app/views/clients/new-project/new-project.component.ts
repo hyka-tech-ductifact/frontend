@@ -78,9 +78,7 @@ export class NewProjectComponent implements OnInit {
    * @returns {Promise<void>}
    */
   private async loadProject(): Promise<void> {
-    const project = await firstValueFrom(
-      this.clientProjectsService.getProjectById(this.projectId),
-    );
+    const project = await firstValueFrom(this.clientProjectsService.getProjectById(this.projectId));
     if (!project) {
       this.errorMessage.set('CLIENTS.NEW_PROJECT.ERRORS.LOAD_FAILED');
       return;
@@ -113,10 +111,7 @@ export class NewProjectComponent implements OnInit {
     try {
       if (this.isEditMode()) {
         await firstValueFrom(
-          this.clientProjectsService.updateProject(
-            this.projectId,
-            payload as UpdateProjectDto,
-          ),
+          this.clientProjectsService.updateProject(this.projectId, payload as UpdateProjectDto),
         );
         this.errorMessage.set(null);
       } else {

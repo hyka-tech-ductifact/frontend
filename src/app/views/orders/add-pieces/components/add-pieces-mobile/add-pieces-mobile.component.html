@@ -184,9 +184,7 @@
 <!-- Confirm drafted pieces -->
 @if (addedPieces().length > 0) {
   <ion-footer class="ion-no-border add-pieces-footer">
-    <div
-      class="bg-white/95 backdrop-blur-sm border-t border-slate-100 px-5 py-4"
-    >
+    <div class="bg-white/95 backdrop-blur-sm border-t border-slate-100 px-5 py-4">
       <button
         type="button"
         (click)="confirm.emit()"
@@ -201,166 +199,162 @@
 
 <!-- Add Part Modal Overlay -->
 @if (selectedPart(); as part) {
-    <div id="add-part-modal" class="fixed inset-0 z-50">
-      <!-- Backdrop -->
-      <div
-        class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
-        (click)="closeSelection.emit()"
-      ></div>
+  <div id="add-part-modal" class="fixed inset-0 z-50">
+    <!-- Backdrop -->
+    <div
+      class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+      (click)="closeSelection.emit()"
+    ></div>
 
-      <!-- Modal Content -->
-      <div
-        class="sheet-enter absolute bottom-0 left-0 w-full bg-white rounded-t-[2rem] shadow-2xl flex flex-col max-h-[90vh]"
-        id="add-part-content"
-      >
-        <!-- Handle for dragging (visual cue) -->
-        <div class="w-full flex justify-center pt-3 pb-1" (click)="closeSelection.emit()">
-          <div class="w-12 h-1.5 bg-slate-200 rounded-full"></div>
-        </div>
+    <!-- Modal Content -->
+    <div
+      class="sheet-enter absolute bottom-0 left-0 w-full bg-white rounded-t-[2rem] shadow-2xl flex flex-col max-h-[90vh]"
+      id="add-part-content"
+    >
+      <!-- Handle for dragging (visual cue) -->
+      <div class="w-full flex justify-center pt-3 pb-1" (click)="closeSelection.emit()">
+        <div class="w-12 h-1.5 bg-slate-200 rounded-full"></div>
+      </div>
 
-        <!-- Header -->
-        <div class="px-6 pb-4 pt-2 flex items-center justify-between border-b border-slate-100">
-          <h3 class="text-xl font-bold text-slate-800">
-            {{ 'ORDERS.ADD_PIECES.MODAL_TITLE' | translate }}
-          </h3>
-          <button
-            type="button"
-            (click)="closeSelection.emit()"
-            class="w-8 h-8 rounded-full bg-slate-50 text-slate-400 hover:bg-sky-50 hover:text-sky-600 flex items-center justify-center transition-colors"
-          >
-            <i class="fa-solid fa-xmark text-lg"></i>
-          </button>
-        </div>
+      <!-- Header -->
+      <div class="px-6 pb-4 pt-2 flex items-center justify-between border-b border-slate-100">
+        <h3 class="text-xl font-bold text-slate-800">
+          {{ 'ORDERS.ADD_PIECES.MODAL_TITLE' | translate }}
+        </h3>
+        <button
+          type="button"
+          (click)="closeSelection.emit()"
+          class="w-8 h-8 rounded-full bg-slate-50 text-slate-400 hover:bg-sky-50 hover:text-sky-600 flex items-center justify-center transition-colors"
+        >
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
 
-        <!-- Scrollable Body -->
-        <div class="overflow-y-auto p-6 space-y-6">
-          <!-- Part Info & Visualization -->
-          <div class="bg-sky-50 rounded-2xl p-4 border border-sky-100">
-            <div class="flex items-start gap-4 mb-4">
-              <!-- Part Image/Diagram -->
-              <div
-                class="w-20 h-20 bg-white rounded-xl shadow-sm border border-sky-100 flex items-center justify-center p-2 flex-shrink-0"
-              >
-                @if (part.imageUrl) {
-                  <img
-                    class="w-full h-full object-contain"
-                    [src]="part.imageUrl"
-                    [alt]="part.name"
-                  />
-                } @else {
-                  <span class="text-sky-600 font-bold text-xl tracking-wider">
-                    {{ part.initials }}
-                  </span>
-                }
-              </div>
-              <div>
-                <h4 class="font-bold text-slate-800 text-lg">{{ part.name }}</h4>
-                <p class="text-slate-500 text-sm leading-snug">{{ part.description }}</p>
-              </div>
-            </div>
-
-            <!-- Measurements Inputs -->
-            <div class="grid grid-cols-3 gap-3">
-              @for (dimension of part.dimensions; track dimension.key) {
-                <div class="flex flex-col items-center gap-1">
-                  <label class="text-[10px] uppercase font-bold text-sky-700 tracking-wider">
-                    {{ dimension.label }}
-                  </label>
-                  <div class="relative w-full">
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.1"
-                      [value]="dimensionValues()[dimension.key]"
-                      (input)="onDimensionInput(dimension.key, $event)"
-                      class="input-measure"
-                    />
-                    <span
-                      class="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-sky-400 font-medium"
-                      >m</span
-                    >
-                  </div>
-                </div>
+      <!-- Scrollable Body -->
+      <div class="overflow-y-auto p-6 space-y-6">
+        <!-- Part Info & Visualization -->
+        <div class="bg-sky-50 rounded-2xl p-4 border border-sky-100">
+          <div class="flex items-start gap-4 mb-4">
+            <!-- Part Image/Diagram -->
+            <div
+              class="w-20 h-20 bg-white rounded-xl shadow-sm border border-sky-100 flex items-center justify-center p-2 flex-shrink-0"
+            >
+              @if (part.imageUrl) {
+                <img class="w-full h-full object-contain" [src]="part.imageUrl" [alt]="part.name" />
+              } @else {
+                <span class="text-sky-600 font-bold text-xl tracking-wider">
+                  {{ part.initials }}
+                </span>
               }
             </div>
-
-            <!-- Calculated Unit Area -->
-            <div class="mt-4 pt-3 border-t border-sky-100 flex justify-between items-center">
-              <span class="text-xs font-semibold text-sky-700">
-                {{ 'ORDERS.ADD_PIECES.UNIT_AREA' | translate }}
-              </span>
-              <span class="text-sm font-bold text-primary">
-                {{ unitArea() | number: '1.2-2' }} m²
-              </span>
-            </div>
-          </div>
-
-          <!-- Quantity Selector -->
-          <div class="space-y-2">
-            <label class="block text-sm font-semibold text-slate-700">
-              {{ 'ORDERS.ADD_PIECES.QUANTITY' | translate }}
-            </label>
-            <div
-              class="flex items-center bg-white border border-sky-200 rounded-xl shadow-sm h-14 relative overflow-hidden"
-            >
-              <button
-                type="button"
-                class="w-14 h-full bg-slate-50 hover:bg-slate-100 text-slate-500 border-r border-sky-200 transition-colors flex items-center justify-center active:bg-slate-200"
-                (click)="quantityChange.emit(-1)"
-              >
-                <i class="fa-solid fa-minus"></i>
-              </button>
-              <input
-                type="number"
-                id="part-quantity"
-                [value]="quantity()"
-                class="flex-1 text-center font-bold text-xl text-slate-800 focus:outline-none border-none h-full"
-                readonly
-              />
-              <button
-                type="button"
-                class="w-14 h-full bg-slate-50 hover:bg-slate-100 text-slate-500 border-l border-sky-200 transition-colors flex items-center justify-center active:bg-slate-200"
-                (click)="quantityChange.emit(1)"
-              >
-                <i class="fa-solid fa-plus"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- Total Calculation -->
-          <div
-            class="bg-slate-50 rounded-2xl p-5 flex items-center justify-between border border-slate-100"
-          >
             <div>
-              <p class="text-sm text-slate-500 font-medium">
-                {{ 'ORDERS.ADD_PIECES.TOTAL_ESTIMATED' | translate }}
-              </p>
-              <p class="text-xs text-slate-400">
-                {{ 'ORDERS.ADD_PIECES.BASED_ON' | translate }}
-              </p>
+              <h4 class="font-bold text-slate-800 text-lg">{{ part.name }}</h4>
+              <p class="text-slate-500 text-sm leading-snug">{{ part.description }}</p>
             </div>
-            <div class="text-right">
-              <span class="block text-3xl font-bold text-slate-800" id="total-area">
-                {{ estimatedTotalArea() | number: '1.2-2' }}
-              </span>
-              <span class="text-sm font-semibold text-slate-500">
-                {{ 'ORDERS.ADD_PIECES.SQUARE_METERS' | translate }}
-              </span>
-            </div>
+          </div>
+
+          <!-- Measurements Inputs -->
+          <div class="grid grid-cols-3 gap-3">
+            @for (dimension of part.dimensions; track dimension.key) {
+              <div class="flex flex-col items-center gap-1">
+                <label class="text-[10px] uppercase font-bold text-sky-700 tracking-wider">
+                  {{ dimension.label }}
+                </label>
+                <div class="relative w-full">
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.1"
+                    [value]="dimensionValues()[dimension.key]"
+                    (input)="onDimensionInput(dimension.key, $event)"
+                    class="input-measure"
+                  />
+                  <span
+                    class="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-sky-400 font-medium"
+                    >m</span
+                  >
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Calculated Unit Area -->
+          <div class="mt-4 pt-3 border-t border-sky-100 flex justify-between items-center">
+            <span class="text-xs font-semibold text-sky-700">
+              {{ 'ORDERS.ADD_PIECES.UNIT_AREA' | translate }}
+            </span>
+            <span class="text-sm font-bold text-primary">
+              {{ unitArea() | number: '1.2-2' }} m²
+            </span>
           </div>
         </div>
 
-        <!-- Footer Actions -->
-        <div class="p-6 pt-2 bg-white pb-8">
-          <button
-            type="button"
-            class="add-to-order-btn w-full !py-4 !rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold shadow-lg shadow-sky-200 transition-all active:scale-[0.98] flex items-center justify-center gap-2"
-            (click)="addToOrder.emit()"
+        <!-- Quantity Selector -->
+        <div class="space-y-2">
+          <label class="block text-sm font-semibold text-slate-700">
+            {{ 'ORDERS.ADD_PIECES.QUANTITY' | translate }}
+          </label>
+          <div
+            class="flex items-center bg-white border border-sky-200 rounded-xl shadow-sm h-14 relative overflow-hidden"
           >
-            <span>{{ 'ORDERS.ADD_PIECES.ADD_TO_ORDER' | translate }}</span>
-            <i class="fa-solid fa-arrow-right"></i>
-          </button>
+            <button
+              type="button"
+              class="w-14 h-full bg-slate-50 hover:bg-slate-100 text-slate-500 border-r border-sky-200 transition-colors flex items-center justify-center active:bg-slate-200"
+              (click)="quantityChange.emit(-1)"
+            >
+              <i class="fa-solid fa-minus"></i>
+            </button>
+            <input
+              type="number"
+              id="part-quantity"
+              [value]="quantity()"
+              class="flex-1 text-center font-bold text-xl text-slate-800 focus:outline-none border-none h-full"
+              readonly
+            />
+            <button
+              type="button"
+              class="w-14 h-full bg-slate-50 hover:bg-slate-100 text-slate-500 border-l border-sky-200 transition-colors flex items-center justify-center active:bg-slate-200"
+              (click)="quantityChange.emit(1)"
+            >
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Total Calculation -->
+        <div
+          class="bg-slate-50 rounded-2xl p-5 flex items-center justify-between border border-slate-100"
+        >
+          <div>
+            <p class="text-sm text-slate-500 font-medium">
+              {{ 'ORDERS.ADD_PIECES.TOTAL_ESTIMATED' | translate }}
+            </p>
+            <p class="text-xs text-slate-400">
+              {{ 'ORDERS.ADD_PIECES.BASED_ON' | translate }}
+            </p>
+          </div>
+          <div class="text-right">
+            <span class="block text-3xl font-bold text-slate-800" id="total-area">
+              {{ estimatedTotalArea() | number: '1.2-2' }}
+            </span>
+            <span class="text-sm font-semibold text-slate-500">
+              {{ 'ORDERS.ADD_PIECES.SQUARE_METERS' | translate }}
+            </span>
+          </div>
         </div>
       </div>
+
+      <!-- Footer Actions -->
+      <div class="p-6 pt-2 bg-white pb-8">
+        <button
+          type="button"
+          class="add-to-order-btn w-full !py-4 !rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold shadow-lg shadow-sky-200 transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+          (click)="addToOrder.emit()"
+        >
+          <span>{{ 'ORDERS.ADD_PIECES.ADD_TO_ORDER' | translate }}</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
     </div>
+  </div>
 }

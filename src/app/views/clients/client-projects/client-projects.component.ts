@@ -72,13 +72,7 @@ export class ClientProjectsComponent implements OnInit {
    * @returns {void}
    */
   protected onEditProject(projectId: string): void {
-    void this.router.navigate([
-      '/client',
-      this.clientId,
-      'projects',
-      projectId,
-      'edit',
-    ]);
+    void this.router.navigate(['/client', this.clientId, 'projects', projectId, 'edit']);
   }
 
   /**

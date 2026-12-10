@@ -68,13 +68,10 @@
       <label for="order-priority" class="block text-sm font-semibold text-slate-700 ml-1">
         {{ 'ORDERS.FORM.PRIORITY' | translate }}
       </label>
-      <div class="priority-control relative input-focus-ring rounded-xl transition-all duration-200">
-        <select
-          class="sr-only"
-          tabindex="-1"
-          aria-hidden="true"
-          formControlName="priority"
-        >
+      <div
+        class="priority-control relative input-focus-ring rounded-xl transition-all duration-200"
+      >
+        <select class="sr-only" tabindex="-1" aria-hidden="true" formControlName="priority">
           <option value="normal">{{ 'ORDERS.FORM.PRIORITY_NORMAL' | translate }}</option>
           <option value="alta">{{ 'ORDERS.FORM.PRIORITY_HIGH' | translate }}</option>
           <option value="urgente">{{ 'ORDERS.FORM.PRIORITY_URGENT' | translate }}</option>

@@ -162,12 +162,10 @@ export class ClientProjectsService {
     const cached = this.projects().find((project) => project.id === projectId);
     if (cached) return of(cached);
 
-    return this.http
-      .get<ProjectApiResponse>(`${environment.apiUrl}/projects/${projectId}`)
-      .pipe(
-        map((response) => mapProjectResponse(response)),
-        catchError(() => of(null)),
-      );
+    return this.http.get<ProjectApiResponse>(`${environment.apiUrl}/projects/${projectId}`).pipe(
+      map((response) => mapProjectResponse(response)),
+      catchError(() => of(null)),
+    );
   }
 
   /**

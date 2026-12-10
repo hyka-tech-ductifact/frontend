@@ -52,17 +52,15 @@ export class NewOrderModalComponent {
   });
 
   protected readonly priorityMenuOpen = signal(false);
-  protected readonly priorityLabel = signal<'ORDERS.FORM.PRIORITY_NORMAL' | 'ORDERS.FORM.PRIORITY_HIGH' | 'ORDERS.FORM.PRIORITY_URGENT'>(
-    'ORDERS.FORM.PRIORITY_NORMAL',
-  );
+  protected readonly priorityLabel = signal<
+    'ORDERS.FORM.PRIORITY_NORMAL' | 'ORDERS.FORM.PRIORITY_HIGH' | 'ORDERS.FORM.PRIORITY_URGENT'
+  >('ORDERS.FORM.PRIORITY_NORMAL');
 
   protected togglePriorityMenu(): void {
     this.priorityMenuOpen.update((open) => !open);
   }
 
-  protected selectPriority(
-    priority: NewOrderModalResult['priority'],
-  ): void {
+  protected selectPriority(priority: NewOrderModalResult['priority']): void {
     this.orderForm.controls.priority.setValue(priority);
     this.priorityLabel.set(
       priority === 'alta'

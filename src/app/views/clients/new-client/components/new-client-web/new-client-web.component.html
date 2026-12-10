@@ -166,12 +166,12 @@
             <i class="fa-regular fa-floppy-disk text-lg"></i>
             <span>{{
               (isSubmitting()
-                ? (isEditMode()
-                    ? 'CLIENTS.NEW_CLIENT.BUTTONS.UPDATING'
-                    : 'CLIENTS.NEW_CLIENT.BUTTONS.CREATING')
-                : (isEditMode()
-                    ? 'CLIENTS.NEW_CLIENT.BUTTONS.UPDATE'
-                    : 'CLIENTS.NEW_CLIENT.BUTTONS.CREATE')
+                ? isEditMode()
+                  ? 'CLIENTS.NEW_CLIENT.BUTTONS.UPDATING'
+                  : 'CLIENTS.NEW_CLIENT.BUTTONS.CREATING'
+                : isEditMode()
+                  ? 'CLIENTS.NEW_CLIENT.BUTTONS.UPDATE'
+                  : 'CLIENTS.NEW_CLIENT.BUTTONS.CREATE'
               ) | translate
             }}</span>
           </button>

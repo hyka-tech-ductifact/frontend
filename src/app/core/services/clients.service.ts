@@ -121,9 +121,7 @@ export class ClientsService {
         this.clients.update((clients) =>
           clients.map((current) => (current.id === id ? client : current)),
         );
-        this.selectedClient.update((current) =>
-          current?.id === id ? client : current,
-        );
+        this.selectedClient.update((current) => (current?.id === id ? client : current));
       }),
     );
   }
