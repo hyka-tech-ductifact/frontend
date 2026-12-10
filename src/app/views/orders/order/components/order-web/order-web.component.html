@@ -291,21 +291,18 @@
             </div>
           </div>
 
-          <!-- Priority Field -->
+          <!-- Delivery Date Field -->
           <div class="space-y-3">
-            <label for="order-priority" class="block text-sm font-semibold text-slate-700">
-              {{ 'ORDERS.FORM.PRIORITY' | translate }}
+            <label for="delivery-date" class="block text-sm font-semibold text-slate-700">
+              {{ 'ORDERS.FORM.DELIVERY_DATE' | translate }}
             </label>
             <div class="relative input-focus-ring rounded-xl transition-all duration-200">
-              <select
-                id="order-priority"
-                formControlName="priority"
+              <input
+                type="date"
+                id="delivery-date"
+                formControlName="deliveryDate"
                 class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:border-sky-400 focus:bg-white block p-4 outline-none transition-all font-medium"
-              >
-                <option value="normal">{{ 'ORDERS.FORM.PRIORITY_NORMAL' | translate }}</option>
-                <option value="alta">{{ 'ORDERS.FORM.PRIORITY_HIGH' | translate }}</option>
-                <option value="urgente">{{ 'ORDERS.FORM.PRIORITY_URGENT' | translate }}</option>
-              </select>
+              />
             </div>
           </div>
         </div>
@@ -328,38 +325,21 @@
 
         <!-- Additional Info Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Category Field -->
+          <!-- Priority Field -->
           <div class="space-y-3">
-            <label for="order-category" class="block text-sm font-semibold text-slate-700">
-              {{ 'ORDERS.FORM.CATEGORY' | translate }}
+            <label for="order-priority" class="block text-sm font-semibold text-slate-700">
+              {{ 'ORDERS.FORM.PRIORITY' | translate }}
             </label>
             <div class="relative input-focus-ring rounded-xl transition-all duration-200">
               <select
-                id="order-category"
-                formControlName="category"
+                id="order-priority"
+                formControlName="priority"
                 class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:border-sky-400 focus:bg-white block p-4 outline-none transition-all font-medium"
               >
-                <option value="conductos">{{ 'ORDERS.FORM.CATEGORY_DUCTS' | translate }}</option>
-                <option value="materiales">
-                  {{ 'ORDERS.FORM.CATEGORY_MATERIALS' | translate }}
-                </option>
-                <option value="herramientas">{{ 'ORDERS.FORM.CATEGORY_TOOLS' | translate }}</option>
+                <option value="normal">{{ 'ORDERS.FORM.PRIORITY_NORMAL' | translate }}</option>
+                <option value="alta">{{ 'ORDERS.FORM.PRIORITY_HIGH' | translate }}</option>
+                <option value="urgente">{{ 'ORDERS.FORM.PRIORITY_URGENT' | translate }}</option>
               </select>
-            </div>
-          </div>
-
-          <!-- Delivery Date Field -->
-          <div class="space-y-3">
-            <label for="delivery-date" class="block text-sm font-semibold text-slate-700">
-              {{ 'ORDERS.FORM.DELIVERY_DATE' | translate }}
-            </label>
-            <div class="relative input-focus-ring rounded-xl transition-all duration-200">
-              <input
-                type="date"
-                id="delivery-date"
-                formControlName="deliveryDate"
-                class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:border-sky-400 focus:bg-white block p-4 outline-none transition-all font-medium"
-              />
             </div>
           </div>
         </div>

@@ -50,8 +50,8 @@
 ion-modal.new-order-modal {
   --width: calc(100% - 2rem);
   --max-width: 28rem;
-  --height: 30rem;
-  --max-height: 90%;
+  --height: min(36rem, calc(100dvh - 2rem));
+  --max-height: calc(100dvh - 2rem);
   --border-radius: 1.5rem;
   --backdrop-opacity: 0.6;
 }

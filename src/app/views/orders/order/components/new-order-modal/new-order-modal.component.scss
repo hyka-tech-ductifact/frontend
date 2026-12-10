@@ -27,6 +27,61 @@
   border-color: #0ea5e9;
 }
 
+.priority-control {
+  z-index: 10;
+  overflow: visible;
+}
+
+.priority-trigger {
+  width: 100%;
+  min-height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid rgb(226 232 240);
+  border-radius: 0.75rem;
+  background: rgb(248 250 252);
+  padding: 1rem;
+  color: rgb(30 41 59);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  outline: none;
+}
+
+.priority-menu {
+  position: relative;
+  z-index: 100;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  border: 1px solid rgb(226 232 240);
+  border-radius: 0.75rem;
+  background: #ffffff;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.16);
+}
+
+.priority-menu button {
+  width: 100%;
+  min-height: 3rem;
+  border: 0;
+  background: #ffffff;
+  padding: 0.75rem 1rem;
+  color: rgb(30 41 59);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+.priority-menu button + button {
+  border-top: 1px solid rgb(241 245 249);
+}
+
+.priority-menu button:active,
+.priority-menu button:focus {
+  background: rgb(240 249 255);
+}
+
 .submit-form-btn {
   width: 100%;
   display: flex;

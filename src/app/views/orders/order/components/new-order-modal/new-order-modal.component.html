@@ -32,6 +32,21 @@
       </div>
     </div>
 
+    <!-- Delivery Date Field -->
+    <div class="space-y-2">
+      <label for="delivery-date" class="block text-sm font-semibold text-slate-700 ml-1">
+        {{ 'ORDERS.FORM.DELIVERY_DATE' | translate }}
+      </label>
+      <div class="relative input-focus-ring rounded-xl transition-all duration-200">
+        <input
+          type="date"
+          id="delivery-date"
+          formControlName="deliveryDate"
+          class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:border-sky-400 focus:bg-white block p-4 outline-none transition-all font-medium"
+        />
+      </div>
+    </div>
+
     <!-- Description Field -->
     <div class="space-y-2">
       <label for="order-desc" class="block text-sm font-semibold text-slate-700 ml-1">
@@ -45,6 +60,52 @@
           [placeholder]="'ORDERS.FORM.DESCRIPTION_PLACEHOLDER' | translate"
           class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:border-sky-400 focus:bg-white block p-4 outline-none resize-none transition-all font-medium placeholder-slate-400"
         ></textarea>
+      </div>
+    </div>
+
+    <!-- Priority Field -->
+    <div class="space-y-2">
+      <label for="order-priority" class="block text-sm font-semibold text-slate-700 ml-1">
+        {{ 'ORDERS.FORM.PRIORITY' | translate }}
+      </label>
+      <div class="priority-control relative input-focus-ring rounded-xl transition-all duration-200">
+        <select
+          class="sr-only"
+          tabindex="-1"
+          aria-hidden="true"
+          formControlName="priority"
+        >
+          <option value="normal">{{ 'ORDERS.FORM.PRIORITY_NORMAL' | translate }}</option>
+          <option value="alta">{{ 'ORDERS.FORM.PRIORITY_HIGH' | translate }}</option>
+          <option value="urgente">{{ 'ORDERS.FORM.PRIORITY_URGENT' | translate }}</option>
+        </select>
+        <button
+          type="button"
+          id="order-priority"
+          class="priority-trigger"
+          [attr.aria-expanded]="priorityMenuOpen()"
+          aria-haspopup="listbox"
+          (click)="togglePriorityMenu()"
+        >
+          <span>{{ priorityLabel() | translate }}</span>
+          <i
+            class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform"
+            [class.rotate-180]="priorityMenuOpen()"
+          ></i>
+        </button>
+        @if (priorityMenuOpen()) {
+          <div class="priority-menu" role="listbox" aria-label="Priority">
+            <button type="button" role="option" (click)="selectPriority('normal')">
+              {{ 'ORDERS.FORM.PRIORITY_NORMAL' | translate }}
+            </button>
+            <button type="button" role="option" (click)="selectPriority('alta')">
+              {{ 'ORDERS.FORM.PRIORITY_HIGH' | translate }}
+            </button>
+            <button type="button" role="option" (click)="selectPriority('urgente')">
+              {{ 'ORDERS.FORM.PRIORITY_URGENT' | translate }}
+            </button>
+          </div>
+        }
       </div>
     </div>
 
