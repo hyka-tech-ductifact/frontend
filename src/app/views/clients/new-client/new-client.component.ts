@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastController } from '@ionic/angular/standalone';
+import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
-import type { CreateClientDto } from '../../../core/models/client.model';
+import type { CreateClientDto, UpdateClientDto } from '../../../core/models/client.model';
 import { ClientsService } from '../../../core/services/clients.service';
 import { DeviceService } from '../../../core/services/device.service';
 import { NewClientMobileComponent } from './components/new-client-mobile/new-client-mobile.component';
@@ -20,16 +22,24 @@ import { NewClientWebComponent } from './components/new-client-web/new-client-we
   styleUrl: './new-client.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NewClientComponent {
+export class NewClientComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly clientsService = inject(ClientsService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly toastController = inject(ToastController);
+  private readonly translateService = inject(TranslateService);
 
   /** Service used to determine whether the app is running on a mobile device. */
   protected readonly deviceService = inject(DeviceService);
 
   /** Signal reflecting whether a create-client request is in progress. */
   readonly isSubmitting = signal(false);
+
+  /** Whether the form is updating an existing client. */
+  readonly isEditMode = signal(false);
+
+  private clientId = '';
 
   /** Reactive form group backing the new-client fields. */
   readonly clientForm = this.fb.group({
@@ -38,6 +48,31 @@ export class NewClientComponent {
     email: [''],
     description: [''],
   });
+
+  ngOnInit(): void {
+    this.clientId = this.route.snapshot.paramMap.get('clientId') ?? '';
+    this.isEditMode.set(Boolean(this.clientId));
+
+    if (this.isEditMode()) {
+      void this.loadClient();
+    }
+  }
+
+  private async loadClient(): Promise<void> {
+    const client = await firstValueFrom(this.clientsService.getClientById(this.clientId));
+    if (!client) {
+      await this.showToast('CLIENTS.NEW_CLIENT.FEEDBACK.LOAD_ERROR', 'danger');
+      this.navigateToClientList();
+      return;
+    }
+
+    this.clientForm.patchValue({
+      name: client.name ?? '',
+      phone: client.phone ?? '',
+      email: client.email ?? '',
+      description: client.description ?? '',
+    });
+  }
 
   /**
    * Validates and submits the new-client form, creating the client through the API.
@@ -54,11 +89,29 @@ export class NewClientComponent {
     const payload = this.clientForm.getRawValue() as CreateClientDto;
 
     try {
-      await firstValueFrom(this.clientsService.createClient(payload));
+      if (this.isEditMode()) {
+        await firstValueFrom(
+          this.clientsService.updateClient(this.clientId, payload as UpdateClientDto),
+        );
+        await this.showToast('CLIENTS.NEW_CLIENT.FEEDBACK.UPDATE_SUCCESS', 'success');
+      } else {
+        await firstValueFrom(this.clientsService.createClient(payload));
+        await this.showToast('CLIENTS.NEW_CLIENT.FEEDBACK.CREATE_SUCCESS', 'success');
+      }
       this.isSubmitting.set(false);
       this.navigateToClientList();
-    } catch {
+    } catch (error) {
       this.isSubmitting.set(false);
+      console.error(
+        this.isEditMode() ? 'Failed to update client:' : 'Failed to create client:',
+        error,
+      );
+      await this.showToast(
+        this.isEditMode()
+          ? 'CLIENTS.NEW_CLIENT.FEEDBACK.UPDATE_ERROR'
+          : 'CLIENTS.NEW_CLIENT.FEEDBACK.CREATE_ERROR',
+        'danger',
+      );
     }
   }
 
@@ -76,5 +129,15 @@ export class NewClientComponent {
    */
   private navigateToClientList(): void {
     void this.router.navigate(['/client']);
+  }
+
+  private async showToast(messageKey: string, color: 'danger' | 'success'): Promise<void> {
+    const toast = await this.toastController.create({
+      message: this.translateService.instant(messageKey),
+      duration: 3000,
+      color,
+      position: 'bottom',
+    });
+    await toast.present();
   }
 }

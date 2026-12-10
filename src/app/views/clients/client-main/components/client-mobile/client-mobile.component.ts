@@ -9,7 +9,7 @@ import {
 } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
-import { addOutline, callOutline, trashOutline } from 'ionicons/icons';
+import { addOutline, callOutline, pencilOutline, trashOutline } from 'ionicons/icons';
 import type { Client } from '../../../../../core/models/client.model';
 
 /**
@@ -42,6 +42,9 @@ export class ClientMobileComponent {
   /** Emitted with the client id when the user requests deletion of a client. */
   readonly deleteClient = output<string>();
 
+  /** Emitted with the client id when the user requests to edit a client. */
+  readonly editClient = output<string>();
+
   /** Emitted with the client id when the user requests to view client details. */
   readonly viewDetails = output<string>();
 
@@ -49,7 +52,16 @@ export class ClientMobileComponent {
    * Registers the Ionicons used in this component's template.
    */
   constructor() {
-    addIcons({ trashOutline, addOutline, callOutline });
+    addIcons({ trashOutline, addOutline, callOutline, pencilOutline });
+  }
+
+  /**
+   * Forwards the edit action to the parent component.
+   * @param {string} id - The unique identifier of the client to edit.
+   * @returns {void}
+   */
+  onEdit(id: string): void {
+    this.editClient.emit(id);
   }
 
   /**

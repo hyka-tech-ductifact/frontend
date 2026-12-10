@@ -87,6 +87,37 @@ describe('ClientsService', () => {
     expect(await result).toMatchObject({ id: 'client-id' });
   });
 
+  it('updates a client and refreshes the cached list', async () => {
+    service.clients.set([{ id: 'client-id', name: 'Old Name', phone: '+34 600' }]);
+
+    const result = firstValueFrom(
+      service.updateClient('client-id', {
+        name: 'New Name',
+        phone: '+34 601',
+        email: 'new@example.com',
+        description: 'Updated notes',
+      }),
+    );
+    const request = http.expectOne(`${environment.apiUrl}/clients/client-id`);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({
+      name: 'New Name',
+      phone: '+34 601',
+      email: 'new@example.com',
+      description: 'Updated notes',
+    });
+    request.flush({
+      id: 'client-id',
+      name: 'New Name',
+      phone: '+34 601',
+      email: 'new@example.com',
+      description: 'Updated notes',
+    });
+
+    expect(await result).toMatchObject({ name: 'New Name' });
+    expect(service.clients()[0]).toMatchObject({ name: 'New Name', phone: '+34 601' });
+  });
+
   it('deletes a client with cascade and removes it from the list', async () => {
     service.clients.set([{ id: 'client-id', name: 'Acme', user_id: 'user-id' }]);
 

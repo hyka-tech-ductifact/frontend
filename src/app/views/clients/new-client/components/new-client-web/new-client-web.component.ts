@@ -20,6 +20,9 @@ export class NewClientWebComponent {
   /** Whether a create-client request is in progress. */
   readonly isSubmitting = input(false);
 
+  /** Whether the form is editing an existing client. */
+  readonly isEditMode = input(false);
+
   /** Emitted when the user submits the new-client form. */
   readonly clientSubmit = output<void>();
 

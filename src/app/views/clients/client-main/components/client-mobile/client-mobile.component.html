@@ -100,14 +100,26 @@
                 }
               </div>
             </div>
-            <!-- Delete Button -->
-            <button
-              type="button"
-              (click)="$event.stopPropagation(); onDelete(client.id)"
-              class="text-slate-300 hover:text-red-500 transition-colors p-2 -mr-2 -mt-2 active:scale-95"
-            >
-              <ion-icon name="trash-outline" class="text-lg"></ion-icon>
-            </button>
+            <div class="flex items-center gap-1 -mr-2 -mt-2">
+              <!-- Edit Button -->
+              <button
+                type="button"
+                (click)="$event.stopPropagation(); onEdit(client.id)"
+                class="text-slate-400 hover:text-sky-600 transition-colors p-2 active:scale-95"
+                [attr.aria-label]="'CLIENTS.DASHBOARD.EDIT_CLIENT' | translate"
+              >
+                <ion-icon name="pencil-outline" class="text-lg"></ion-icon>
+              </button>
+              <!-- Delete Button -->
+              <button
+                type="button"
+                (click)="$event.stopPropagation(); onDelete(client.id)"
+                class="text-slate-300 hover:text-red-500 transition-colors p-2 active:scale-95"
+                [attr.aria-label]="'CLIENTS.DASHBOARD.DELETE_CLIENT' | translate"
+              >
+                <ion-icon name="trash-outline" class="text-lg"></ion-icon>
+              </button>
+            </div>
           </div>
         </div>
       }

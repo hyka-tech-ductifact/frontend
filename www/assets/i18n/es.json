@@ -98,6 +98,8 @@
   "CLIENTS": {
     "DASHBOARD": {
       "TITLE": "Mis Clientes",
+      "EDIT_CLIENT": "Editar",
+      "DELETE_CLIENT": "Eliminar",
       "REGISTERED_COUNT": "{{count}} clientes registrados",
       "NEW_CLIENT": "Nuevo Cliente",
       "ROLE_ADMIN": "Administrador",
@@ -114,6 +116,7 @@
     },
     "NEW_CLIENT": {
       "TITLE": "Nuevo Cliente",
+      "EDIT_TITLE": "Editar Cliente",
       "SUBTITLE": "Completa la información del cliente",
       "SECTIONS": {
         "CLIENT_INFO": "Información del Cliente",
@@ -145,7 +148,16 @@
       "BUTTONS": {
         "CREATE": "Crear Cliente",
         "CREATING": "Creando...",
+        "UPDATE": "Actualizar Cliente",
+        "UPDATING": "Actualizando...",
         "CANCEL": "Cancelar"
+      },
+      "FEEDBACK": {
+        "CREATE_SUCCESS": "Cliente creado correctamente",
+        "CREATE_ERROR": "No se pudo crear el cliente",
+        "UPDATE_SUCCESS": "Cliente actualizado correctamente",
+        "UPDATE_ERROR": "No se pudo actualizar el cliente",
+        "LOAD_ERROR": "No se pudo cargar el cliente"
       },
       "INFO_NOTES": {
         "REQUIRED_FIELDS": "Los campos marcados con * son obligatorios",

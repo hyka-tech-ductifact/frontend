@@ -12,6 +12,7 @@
     [isLoading]="clientsService.isLoading()"
     [userName]="authService.currentUser()?.name ?? 'Usuario'"
     (addClient)="onAddClient()"
+    (editClient)="onEditClient($event)"
     (deleteClient)="onDeleteClient($event)"
     (viewDetails)="onViewDetails($event)"
   />
@@ -21,6 +22,7 @@
     [totalClients]="clientsService.totalClients()"
     [isLoading]="clientsService.isLoading()"
     (addClient)="onAddClient()"
+    (editClient)="onEditClient($event)"
     (deleteClient)="onDeleteClient($event)"
     (viewDetails)="onViewDetails($event)"
   />

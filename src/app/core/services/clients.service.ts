@@ -102,13 +102,30 @@ export class ClientsService {
   }
 
   /**
-   * Placeholder for future client update flow.
+   * Updates a client through `PUT /clients/{client_id}` (`updateClient`) and
+   * refreshes the cached client state after success.
    * @param {string} id - The client identifier.
    * @param {UpdateClientDto} payload - The partial client payload.
+   * @returns {Observable<Client>} Stream emitting the updated client.
    */
-  updateClient(id: string, payload: UpdateClientDto): void {
-    void id;
-    void payload;
+  updateClient(id: string, payload: UpdateClientDto): Observable<Client> {
+    const body: UpdateClientDto = {
+      name: payload.name,
+      phone: payload.phone,
+      email: payload.email,
+      description: payload.description,
+    };
+
+    return this.http.put<Client>(`${environment.apiUrl}/clients/${id}`, body).pipe(
+      tap((client) => {
+        this.clients.update((clients) =>
+          clients.map((current) => (current.id === id ? client : current)),
+        );
+        this.selectedClient.update((current) =>
+          current?.id === id ? client : current,
+        );
+      }),
+    );
   }
 
   /**
