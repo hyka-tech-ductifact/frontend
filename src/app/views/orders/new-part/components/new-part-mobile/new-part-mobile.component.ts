@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, output, signal } from '@angular/core';
-import { IonContent } from '@ionic/angular/standalone';
+import { IonContent, IonFooter, IonHeader, IonToolbar } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
   CustomDimension,
@@ -18,7 +18,7 @@ import type { PartMaterial } from '../../../../../core/services/order.service';
  */
 @Component({
   selector: 'app-new-part-mobile',
-  imports: [IonContent, TranslatePipe, DecimalPipe],
+  imports: [IonContent, IonFooter, IonHeader, IonToolbar, TranslatePipe, DecimalPipe],
   templateUrl: './new-part-mobile.component.html',
   styleUrl: './new-part-mobile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

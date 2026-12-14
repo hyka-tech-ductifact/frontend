@@ -1,10 +1,48 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .new-part-mobile-content {
   --background: #f0f9ff;
+  flex: 1 1 0%;
+  min-height: 0;
+}
+
+.new-part-mobile-content::part(scroll) {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.new-part-header {
+  flex-shrink: 0;
+  overflow: visible;
+  background: #f0f9ff;
+}
+
+.new-part-header-toolbar {
+  --background: transparent;
+  --border-width: 0;
+  --min-height: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  overflow: visible;
+}
+
+.new-part-footer {
+  flex-shrink: 0;
+  background: #ffffff;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.new-part-header #header {
+  padding-top: calc(3rem + env(safe-area-inset-top, 0));
 }
 
 /* Unlayered rules: Ionic's normalize.css button reset beats Tailwind v4 layered utilities. */

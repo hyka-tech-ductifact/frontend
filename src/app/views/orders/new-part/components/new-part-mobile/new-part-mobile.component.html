@@ -1,6 +1,5 @@
-<ion-content class="new-part-mobile-content">
-  <div class="relative w-full bg-bg-light text-gray-800 antialiased min-h-full flex flex-col">
-    <!-- Header Section -->
+<ion-header class="ion-no-border new-part-header">
+  <ion-toolbar class="new-part-header-toolbar">
     <header
       id="header"
       class="mobile-blue-header relative w-full gradient-header pt-12 pb-8 px-6 rounded-b-[2rem] z-10 shrink-0 shadow-lg"
@@ -24,9 +23,13 @@
         {{ 'ORDERS.NEW_PART.SUBTITLE_MOBILE' | translate }}
       </p>
     </header>
+  </ion-toolbar>
+</ion-header>
 
+<ion-content class="new-part-mobile-content">
+  <div class="relative w-full bg-bg-light text-gray-800 antialiased min-h-full flex flex-col">
     <!-- Main Content -->
-    <main id="main-content" class="flex-1 px-5 pt-6 pb-56 space-y-5">
+    <main id="main-content" class="flex-1 px-5 pt-6 pb-8 space-y-5">
       <!-- Warning Message Section -->
       <div
         id="warning-message"
@@ -273,11 +276,12 @@
       </section>
     </main>
   </div>
+</ion-content>
 
-  <!-- Sticky Footer Actions -->
+<ion-footer class="ion-no-border new-part-footer">
   <footer
     id="footer-actions"
-    class="fixed bottom-0 left-0 w-full bg-white border-t border-sky-100 p-6 pb-8 rounded-t-3xl z-20 shadow-[0_-4px_20px_rgba(14,165,233,0.08)]"
+    class="w-full bg-white border-t border-sky-100 px-6 pt-4 pb-4 rounded-t-3xl shadow-[0_-4px_20px_rgba(14,165,233,0.08)]"
   >
     <div class="space-y-3">
       <button
@@ -297,4 +301,4 @@
       </button>
     </div>
   </footer>
-</ion-content>
+</ion-footer>
